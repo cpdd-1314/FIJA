@@ -300,6 +300,9 @@
         .f-line-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
         .f-hide { display:none !important; }
         .f-focus:focus-visible { outline:2px solid var(--f-gold); outline-offset:2px; }
+        /* En Mi cuenta la ruleta va pegada a las pestañas: le damos aire. */
+        #user-roulette-panel .rl-stage { margin-top: 22px; }
+
         @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
 
         /* ===== OPTIMIZACION MOVIL (2024) ===== */
@@ -15334,9 +15337,13 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
         }
         function rlStatusHtml(st) {
             const bonusTxt = st.bonus > 0 ? ` · +${st.bonus} por nivel` : '';
-            return st.left > 0
-                ? `<b class="rl-ok">${st.left} tirada${st.left === 1 ? '' : 's'} disponible${st.left === 1 ? '' : 's'}</b><span class="rl-mute"> de ${st.cap}${bonusTxt}</span>`
-                : `<b class="rl-warn">Sin tiradas ahora mismo</b><span class="rl-mute"> · máximo ${st.cap}${bonusTxt}</span>`;
+            if (st.left <= 0) return `<b class="rl-warn">Sin tiradas ahora mismo</b><span class="rl-mute"> · máximo ${st.cap}${bonusTxt}</span>`;
+            // Las giradas de más (premio "Otro giro") se suman al tope, así que
+            // se muestran aparte para que el contador no parezca roto.
+            const extraTxt = st.extra > 0
+                ? `<span class="rl-mute"> (${st.charges} + ${st.extra} de premio)</span>`
+                : `<span class="rl-mute"> de ${st.cap}${bonusTxt}</span>`;
+            return `<b class="rl-ok">${st.left} tirada${st.left === 1 ? '' : 's'} disponible${st.left === 1 ? '' : 's'}</b>${extraTxt}`;
         }
         function rlNextHtml(st) {
             if (st.nextAt > 0) {
