@@ -8538,7 +8538,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             add('coupon', botScore(tokens, ['cupon', 'voucher', 'descuento']), () => botAnswerCoupons());
             add('categories', botScore(tokens, ['categoria', 'categorias', 'seccion', 'catalogo']), () => botAnswerCategories());
             add('stores', botScore(tokens, ['tienda', 'vendedor', 'comercio', 'establecimiento']), () => botAnswerStores());
-            add('returns', botScore(tokens, ['devoluciones', 'reembolso', 'cambio', 'garantia']), () => ({
+            add('returns', botScore(tokens, ['devoluciones', 'devolucion', 'devolver', 'devuelvo', 'devolvo', 'reembolso', 'cambio', 'garantia']), () => ({
                 html: '<b>Devoluciones y garantía</b><br>Tienes <b>30 días</b> desde la recogida para devolver cualquier producto en su embalaje original. El reembolso se emite en <b>24–48 h</b> tras verificarlo (3–5 días laborables según el banco). Los productos tienen <b>2 años de garantía legal</b>.',
                 chips: ['Rastrear pedido', 'Contactar soporte']
             }));
@@ -8835,6 +8835,13 @@ create policy "escritura publica" on fija_data for all using (true) with check (
         var BOT_WEB_STOP = /\b(quien|quién|que|qué|como|cómo|cuando|cuándo|donde|dónde|cual|cuál|cuanto|cuánto|cuanta|cuánta|porque|por qué|para qué|hay|existe|existen|es|son|fue|fueron|era|eran|esta|está|estan|están|tiene|tienen|puede|pueden|sabes|dime|dame|cuentame|cuéntame|explica|significa|hace|hizo|hacen)\b/g;
         var BOT_WEB_STOP2 = /\b(el|la|los|las|un|una|unos|unas|de|del|en|y|o|a|al|con|por|se|su|sus|mi|me|te|lo|le|muy|mas|más)\b/g;
         function botWebEnabled() { var st = storeSettings() || {}; return st.chatWebSearch !== false; }
+        // ¿La pregunta va de la tienda? (más amplio que el catálogo: pedidos, pagos, recogida…)
+        var BOT_STORE_TOPIC = /\b(pedido|pedidos|recogida|recoger|recoges|recoge|punto|puntos|pago|pagar|bizum|tarjeta|paypal|factura|devolucion|devoluciones|devolver|garantia|cambio|cuenta|contrasena|registro|registrarme|cupon|cupones|oferta|ofertas|descuento|rebaja|vendedor|vendedores|tienda|tiendas|horario|abierto|cerrado|soporte|incidencia|plazo|tarda|tardan|stock|envio|envios|domicilio|click|collect|qr|cesta|carrito|favoritos|saldo|ruleta|regalo|nivel|puntos fija|comision|iva|fija|marketplace|producto|productos|catalogo|categoria|precio|precios)\b/;
+        function botStoreTopic(q) {
+            var n = botNorm(q);
+            if (BOT_STORE_TOPIC.test(n)) return true;
+            return botIsAboutCatalog(q);
+        }
         // No tiene sentido salir a buscar a internet un saludo, un gracias o una cuenta
         function botWebSkip(q) {
             var n = botNorm(q).replace(/[^a-z0-9\s+\-*/x\u00d7\u00f7().,%]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -8942,8 +8949,12 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             // En modo abierto, una pregunta general que el buscador resolvía devolviendo
             // productos ("¿quién pintó la Capilla Sixtina?" → "Esto es lo que tengo")
             // pasa a la IA: solo mantenemos la lista si de verdad habla del catálogo.
-            const offTopic = BOT.ctx.lastIntent === 'search' && !botIsAboutCatalog(q);
+            const outsideStore = !botStoreTopic(q);
+            const offTopic = BOT.ctx.lastIntent === 'search' && outsideStore;
             const searchHijack = cfg.open && offTopic;
+            // Pregunta claramente ajena a la tienda con una coincidencia floja del motor
+            // local (p. ej. «pintó» ≈ «punto»): se prefiere buscar fuera.
+            const forceOutside = cfg.open && outsideStore && local.score < 1.25;
             let chips = local.chips;
             // Modo cerrado: el asistente es el profesional de la tienda. Si la pregunta
             // no va de FIJA, no devuelve una lista de productos al azar.
@@ -8953,10 +8964,10 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                     chips: ['Buscar producto', 'Rastrear pedido', 'Contactar soporte']
                 };
             }
-            if (local.score < 0.85 || searchHijack) {
+            if (local.score < 0.85 || searchHijack || forceOutside) {
                 // 0) modo abierto y pregunta ajena a la tienda: se busca en internet
                 let web = null;
-                if (cfg.open && botWebEnabled() && !botWebSkip(q) && !botIsAboutCatalog(q)) {
+                if (cfg.open && botWebEnabled() && !botWebSkip(q) && outsideStore) {
                     botTyping(true, 'Buscando en internet…');
                     try { web = await botWebLookup(q); } catch (e) { web = null; }
                     botTyping(true, '');
@@ -8973,7 +8984,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                     if (searchHijack || local.score < 0.4) chips = ['Ofertas del día', 'Rastrear pedido', 'Buscar producto'];
                     // ...ni dejes productos "fantasma" para los seguimientos («el más barato»)
                     if (searchHijack) BOT.ctx.lastProducts = [];
-                } else if (cfg.open && (searchHijack || local.score < 0.4 || !botIsAboutCatalog(q))) {
+                } else if (cfg.open && (searchHijack || local.score < 0.4 || outsideStore)) {
                     // Modo abierto pero sin IA ni datos de internet: no disimulamos con una
                     // respuesta de la tienda que no viene a cuento ni con una lista de productos.
                     html = 'No he podido consultar eso ahora mismo (ni el servicio de respuestas ni la búsqueda en internet han contestado). <b>Sí puedo</b> buscarte productos, decirte las ofertas del día, rastrear un pedido, darte la hora o el tiempo, o pasarte con una persona.';
