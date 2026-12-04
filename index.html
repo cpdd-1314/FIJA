@@ -2017,6 +2017,29 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
             transform: translateY(-2px);
         }
         #hero-section .text-fija-gold { color: #e6cd88 !important; }
+        /* Imágenes de fondo libres de derechos (Unsplash License) para los "cuadros"
+           que se pasan solos. El degradado oscuro protege la legibilidad a la
+           izquierda y, si una imagen no cargara, el degradado sigue pintando. */
+        #hero-section .hero-slide[data-slide="0"] {
+            background-image: linear-gradient(100deg, rgba(18,16,13,.95) 0%, rgba(18,16,13,.86) 44%, rgba(18,16,13,.62) 100%),
+                url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=70');
+            background-size: cover, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;
+        }
+        #hero-section .hero-slide[data-slide="1"] {
+            background-image: linear-gradient(100deg, rgba(20,16,13,.95) 0%, rgba(24,16,14,.86) 44%, rgba(24,16,14,.6) 100%),
+                url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1400&q=70');
+            background-size: cover, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;
+        }
+        #hero-section .hero-slide[data-slide="2"] {
+            background-image: linear-gradient(100deg, rgba(14,16,20,.95) 0%, rgba(15,18,22,.86) 44%, rgba(15,18,22,.6) 100%),
+                url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=70');
+            background-size: cover, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;
+        }
+        #hero-section .hero-slide[data-slide="3"] {
+            background-image: linear-gradient(100deg, rgba(18,16,13,.94) 0%, rgba(18,17,15,.82) 44%, rgba(18,17,15,.5) 100%),
+                url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=70');
+            background-size: cover, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;
+        }
         /* La etiqueta vertical decorativa venía en flujo y añadía ~90px de altura
            muerta al hero (banda vacía inferior). La sacamos del flujo y la subimos
            a la esquina superior derecha para que no choque con la flecha central. */
@@ -14596,8 +14619,11 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             for (let i = 0; i < ROULETTE.length; i++) { r -= ROULETTE[i].w; if (r <= 0) { idx = i; break; } }
             const seg = 360 / ROULETTE.length;
             const center = idx * seg + seg / 2;
-            const turns = 5 + Math.floor(Math.random() * 2);
-            const target = turns * 360 + (360 - center);
+            const turns = 5 + Math.floor(Math.random() * 3);
+            // Siempre gira hacia delante (horario) desde el ángulo actual, así no
+            // "rebobina" en tiradas consecutivas.
+            const base = Math.ceil((_rouletteAngle || 0) / 360) * 360;
+            const target = base + turns * 360 + (360 - center);
             if (wheel) { wheel.style.transform = 'rotate(' + target + 'deg)'; }
             _rouletteAngle = target;
             await new Promise(res => setTimeout(res, 4400));
@@ -14609,19 +14635,13 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             const newUsed = consumesDaily ? (st.fresh ? 0 : st.used) + 1 : (st.fresh ? 0 : st.used);
             const extraLeft = consumesDaily ? st.extra : Math.max(0, st.extra - 1);
             const nextRoulette = { last: Date.now(), day: today, used: newUsed, extra: Math.max(0, prize.k === 'spin' ? extraLeft + 1 : extraLeft) };
-            // aplicar premio + estado de la tirada
+            // 1) Aplica el premio en local al instante (la UI nunca espera a la red)
             try {
-                await mutateCollection('profiles', arr => {
-                    const p = arr.find(x => x.userId === state.profile.userId);
-                    if (!p) return;
-                    p.roulette = nextRoulette;
-                    if (prize.k === 'saldo') p.balance = +(Math.max(0, Number(p.balance) || 0) + prize.v).toFixed(2);
-                    if (prize.k === 'pct') p.pendingDiscountPct = Math.max(Number(p.pendingDiscountPct) || 0, prize.v);
-                });
-                if (prize.k === 'saldo') setBalanceLocal(myBalance() + prize.v);
+                if (prize.k === 'saldo' && typeof setBalanceLocal === 'function') setBalanceLocal(myBalance() + prize.v);
                 if (prize.k === 'pct') state.profile.pendingDiscountPct = Math.max(Number(state.profile.pendingDiscountPct) || 0, prize.v);
                 state.profile.roulette = nextRoulette;
-            } catch (e) { console.warn('ruleta', e); }
+            } catch (e) {}
+            // 2) Muestra el resultado ya
             const res = document.getElementById('roulette-result');
             const msg = prize.k === 'saldo' ? `<i class="fa-solid fa-coins" style="color:#047857"></i> ¡Has ganado <b>${formatEuro(prize.v)}</b> de saldo!`
                 : prize.k === 'pct' ? `<i class="fa-solid fa-percent" style="color:#047857"></i> ¡<b>${prize.v}%</b> de descuento en tu próxima compra!`
@@ -14629,7 +14649,6 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
                 : `<i class="fa-solid fa-face-smile" style="color:#92400e"></i> Casi… esta vez no hay premio. Mañana tienes otra tirada.`;
             if (res) res.innerHTML = msg;
             _lastPrize = { msg: msg, at: Date.now() };
-            setTimeout(() => { try { openRoulette(); } catch (e) {} }, 900);
             if (typeof showToast === 'function') showToast(prize.k === 'none' ? 'Esta vez no hay premio' : '¡Premio conseguido!');
             const btn2 = document.getElementById('roulette-btn');
             const st2 = rouletteState();
@@ -14640,8 +14659,22 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
                 btn2.style.color = st2.can ? '#0f1b3d' : '#9ca3af';
                 btn2.style.opacity = '1';
             }
-            _rouletteBusy = false;
-            renderRoulettePanel();
+            // 3) Persistencia en segundo plano (no bloquea ni retrasa el premio)
+            mutateCollection('profiles', arr => {
+                const p = arr.find(x => x.userId === state.profile.userId);
+                if (!p) return;
+                p.roulette = nextRoulette;
+                if (prize.k === 'saldo') p.balance = +(Math.max(0, Number(p.balance) || 0) + prize.v).toFixed(2);
+                if (prize.k === 'pct') p.pendingDiscountPct = Math.max(Number(p.pendingDiscountPct) || 0, prize.v);
+            }).catch(e => console.warn('ruleta: no se pudo guardar', e));
+            // 4) Refresca el estado EN SU SITIO (sin reabrir la página ni saltar el scroll)
+            setTimeout(() => {
+                try {
+                    const host = document.getElementById('roulette-live-root');
+                    if (host) { const y = window.scrollY || window.pageYOffset || 0; host.innerHTML = roulettePanelHtml(); window.scrollTo(0, y); }
+                    renderRoulettePanel();
+                } catch (e) {} finally { _rouletteBusy = false; }
+            }, 700);
         };
 
 
