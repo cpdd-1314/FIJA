@@ -15234,6 +15234,10 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
         let _rlTimer = null;              // reloj de recarga
         let _lastPrize = null;            // último premio { prize, at }
         let _rlAC = null;                 // contexto de audio (ticks del giro)
+        // Copia local de las tiradas. Mientras el perfil en la nube se refresca,
+        // un dato viejo podría devolver tiradas ya gastadas (o quitarlas); con
+        // esta copia mandamos siempre el estado más reciente conocido.
+        let _rlMemo = null;               // { userId, roulette }
 
         // Recarga: minutos entre tiradas. Editable en Ajustes del back-office.
         function rouletteCooldownMin() {
@@ -15254,7 +15258,11 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             const cap = 2 + bonus;                    // tope acumulable (2 de base + nivel)
             const cd = rouletteCooldownMin() * 60000;
             const now = Date.now();
-            const r = prof.roulette || {};
+            let r = prof.roulette || {};
+            if (_rlMemo && _rlMemo.userId === prof.userId && Number((_rlMemo.roulette || {}).last || 0) >= Number(r.last || 0)) {
+                r = _rlMemo.roulette;
+                try { if (state.profile) state.profile.roulette = r; } catch (e) {}
+            }
             let charges, nextAt;
             if (r.charges == null) {
                 // Compatibilidad con el modelo antiguo { day, used }
@@ -15376,6 +15384,7 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             const next = Object.assign({}, r, { charges: st.charges, nextAt: st.nextAt, extra: st.extra });
             if (!next.day) next.day = new Date().toDateString();
             try { state.profile.roulette = next; } catch (e) {}
+            _rlMemo = { userId: state.profile.userId, roulette: next };
             mutateCollection('profiles', arr => {
                 const p = arr.find(x => x.userId === state.profile.userId);
                 if (p) p.roulette = next;
@@ -15562,6 +15571,7 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
                     if (prize.k === 'saldo' && typeof setBalanceLocal === 'function') setBalanceLocal(myBalance() + prize.v);
                     if (prize.k === 'pct' && state.profile) state.profile.pendingDiscountPct = Math.max(Number(state.profile.pendingDiscountPct) || 0, prize.v);
                     if (state.profile) state.profile.roulette = nextRoulette;
+                    _rlMemo = { userId: (state.profile || {}).userId, roulette: nextRoulette };
                 } catch (e) {}
                 _lastPrize = { prize: prize, at: now };
                 // 2) Efectos + resultado
