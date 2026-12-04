@@ -1313,6 +1313,7 @@ nav.fx-nav-hide.is-down { transform: translateY(-100%); }
 #fx-bottom-nav button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 11px;
     border-radius:999px; color: rgba(255,255,255,.72); font-size:8px; font-weight:700; letter-spacing:.03em; transition: all .2s; }
 #fx-bottom-nav button i { font-size:13px; }
+#fx-bottom-nav button svg { width:16px; height:16px; }
 #fx-bottom-nav button.on { background: linear-gradient(135deg,#d4af37,#e9cd74); color:#18181b; }
 @media (max-width: 767px) { #fx-bottom-nav { display:flex; } }
 
@@ -2160,6 +2161,43 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
     </style>
 </head>
 <body class="antialiased flex flex-col min-h-screen">
+    <!-- ICONOS FIJA: trazo fino, 24x24, currentColor -->
+    <svg id="f-ic-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.6 2.6 5.9 13.4h5.2l-.6 8 7.7-10.8h-5.2l.6-8Z"/></symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.1c.86 4.9 3.14 7.18 8.04 8.04-4.9.86-7.18 3.14-8.04 8.04-.86-4.9-3.14-7.18-8.04-8.04C8.86 10.28 11.14 8 12 3.1Z"/><path d="M18.4 16.6c.3 1.7 1.1 2.5 2.8 2.8-1.7.3-2.5 1.1-2.8 2.8-.3-1.7-1.1-2.5-2.8-2.8 1.7-.3 2.5-1.1 2.8-2.8Z"/></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4.8 10.6h14.4v9.2a.6.6 0 0 1-.6.6H5.4a.6.6 0 0 1-.6-.6v-9.2Z"/><path d="M3.6 7.2h16.8v3.4H3.6z"/><path d="M12 7.2v13.2"/><path d="M12 7.2S10.6 3 8.3 3c-1.4 0-2.4.9-2.4 2.1S7 7.2 8.3 7.2H12Zm0 0S13.4 3 15.7 3c1.4 0 2.4.9 2.4 2.1s-1.1 2.1-2.4 2.1H12Z"/></symbol>
+        <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="1.7"/><path d="M12 3.4v6.9M12 13.7v6.9M3.4 12h6.9M13.7 12h6.9"/><path d="M6.1 6.1 10 10M14 14l3.9 3.9M17.9 6.1 14 10M10 14l-3.9 3.9"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.3"/><path d="M15.3 15.3 20.6 20.6"/></symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.6 8.4h12.8l1 11.2a.7.7 0 0 1-.7.8H5.3a.7.7 0 0 1-.7-.8l1-11.2Z"/><path d="M9.1 8.4V6.7a2.9 2.9 0 0 1 5.8 0v1.7"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.3" r="3.6"/><path d="M4.9 20.4c0-3.5 3.2-5.7 7.1-5.7s7.1 2.2 7.1 5.7"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.4 2.3 3.7 5.3 3.7 8.6s-1.3 6.3-3.7 8.6c-2.4-2.3-3.7-5.3-3.7-8.6S9.6 5.7 12 3.4Z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.1 14.5A8.5 8.5 0 0 1 9.5 3.9a8.8 8.8 0 1 0 10.6 10.6Z"/></symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.5 3.4H20v7.5l-9.1 9.1-7.5-7.5 9.1-9.1Z"/><circle cx="16.3" cy="7.8" r="1.05"/></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.1 20.9c3.1 0 5.3-2 5.3-4.9 0-4-4.3-5.4-3.1-9.9-2.7 1.1-4.9 3.9-4.9 7 0 1.1.4 2 .9 2.7-1.3-.4-2.1-1.4-2.3-2.8-.8 1-1.2 2.1-1.2 3.3 0 2.6 2.2 4.6 5.3 4.6Z"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.4 12.3c0 3.9-3.8 7-8.4 7-1 0-2-.15-2.9-.42L4.3 20.7l1.5-3.5c-1.1-1.3-1.8-2.9-1.8-4.9 0-3.9 3.8-7 8.4-7s8 3.1 8 7Z"/></symbol>
+        <symbol id="i-compare" viewBox="0 0 24 24"><path d="M8.2 6.4h11.2M16.5 3.5l2.9 2.9-2.9 2.9"/><path d="M15.8 17.6H4.6M7.5 14.7 4.6 17.6l2.9 2.9"/></symbol>
+        <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3.2c3 3.5 5.6 6.3 5.6 9.4a5.6 5.6 0 0 1-11.2 0c0-3.1 2.6-5.9 5.6-9.4Z"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8.3 3.8 9.9 7l-1.7 2.2c.9 2.2 2.4 3.7 4.6 4.6L15 12.1l2.9 1.6-.5 2.9c-.15.85-.95 1.4-1.8 1.3-5.6-.8-8.7-3.9-9.5-9.5-.1-.85.45-1.65 1.3-1.8l.9-2.6Z"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.1" y="3.2" width="5.8" height="10.4" rx="2.9"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 17.8v3"/></symbol>
+        <symbol id="i-store" viewBox="0 0 24 24"><path d="M4.2 9.7h15.6l-.9 10.1a.7.7 0 0 1-.7.6H5.8a.7.7 0 0 1-.7-.6L4.2 9.7Z"/><path d="M3.4 9.7 5.1 4.3h13.8l1.7 5.4"/><path d="M9.5 20.4v-5.5h5v5.5"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.3 2"/></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8L12 3.6Z"/></symbol>
+        <symbol id="i-percent" viewBox="0 0 24 24"><path d="M6.4 17.6 17.6 6.4"/><circle cx="8" cy="8" r="2.1"/><circle cx="16" cy="16" r="2.1"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><circle cx="12" cy="12" r="8.4"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M4.4 12h14.4M12.8 6.2 18.6 12l-5.8 5.8"/></symbol>
+        <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3.6 8.4 7 12l5-6 5 6 3.4-3.6-1.5 9.9a1 1 0 0 1-1 .85H6.1a1 1 0 0 1-1-.85L3.6 8.4Z"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.6-4.6-7.6-9.4a4.3 4.3 0 0 1 7.6-2.7 4.3 4.3 0 0 1 7.6 2.7c0 4.8-7.6 9.4-7.6 9.4Z"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.4 10.2a5.6 5.6 0 0 1 11.2 0c0 3 .5 4.6 1.4 5.7.4.5 0 1.3-.6 1.3H5.6c-.6 0-1-.8-.6-1.3.9-1.1 1.4-2.7 1.4-5.7Z"/><path d="M10.2 20.1a2 2 0 0 0 3.6 0"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.6h11M9 12h11M9 17.4h11"/><circle cx="4.9" cy="6.6" r="1.05"/><circle cx="4.9" cy="12" r="1.05"/><circle cx="4.9" cy="17.4" r="1.05"/></symbol>
+        <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.6 8.4h3.2l1.4-2.2h7.6l1.4 2.2h3.2v11H3.6z"/><circle cx="12" cy="13.6" r="3.3"/></symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3.4 6.6h10.2v9.8H3.4z"/><path d="M13.6 10.2h3.6l3.4 3.2v3H13.6z"/><circle cx="7.4" cy="18.4" r="1.5"/><circle cx="17.2" cy="18.4" r="1.5"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 5.8v6c0 4-3 7.2-7 9-4-1.8-7-5-7-9v-6L12 3.2Z"/><path d="M9 11.9l2.1 2.1 4-4"/></symbol>
+        <!-- Sello del asistente: monograma F en anillo fino -->
+        <symbol id="i-concierge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.1" stroke-width=".9"/><path d="M9.75 16.7V7.3h5.15" stroke-width="1.55"/><path d="M9.75 11.85h4.2" stroke-width="1.55"/><circle cx="17.6" cy="6.4" r=".95" fill="currentColor" stroke="none"/></symbol>
+    </svg>
+
     <!-- Marca de agua global (no bloquea la interaccion: pointer-events:none) -->
     <div id="fija-wm" aria-hidden="true"><div class="fija-wm-inner"></div></div>
     <script>try { if (localStorage.getItem('fija_watermark') === 'off') document.getElementById('fija-wm').classList.add('wm-off'); } catch (e) {}</script>
@@ -2175,8 +2213,8 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                     <span class="hover:text-fija-gold cursor-pointer" onclick="openHelp('vendedores')">Vendedores verificados</span>
                 </div>
                 <div class="flex items-center gap-4 shrink-0 pl-4">
-                    <span class="text-white/70"><i class="fa-solid fa-phone mr-1"></i>633 616 054</span>
-                    <button type="button" onclick="toggleTheme()" class="hover:text-fija-gold" title="Modo oscuro"><i class="fa-solid fa-moon"></i></button>
+                    <span class="text-white/70"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-phone"/></svg>633 616 054</span>
+                    <button type="button" onclick="toggleTheme()" class="hover:text-fija-gold" title="Modo oscuro"><svg class="f-ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
                 </div>
             </div>
         </div>
@@ -2192,22 +2230,22 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                 <div class="flex-1 max-w-2xl px-8 hidden md:block relative">
                     <div class="relative">
                         <input type="text" id="search-input" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-suggest" class="w-full bg-gray-100 rounded-lg py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-fija-900 focus:bg-white transition-all text-sm" style="padding-right:136px" placeholder="Buscar en FIJA...">
-                        <i class="fa-solid fa-search absolute left-4 top-2.5 text-gray-400"></i>
-                        <button type="button" onclick="startVoiceSearch()" id="voice-btn" title="Buscar por voz" class="absolute right-10 top-1.5 text-gray-400 hover:text-fija-900 text-sm px-1"><i class="fa-solid fa-microphone"></i></button>
+                        <svg class="f-ic absolute left-4 top-2.5 text-gray-400" aria-hidden="true"><use href="#i-search"/></svg>
+                        <button type="button" onclick="startVoiceSearch()" id="voice-btn" title="Buscar por voz" class="absolute right-10 top-1.5 text-gray-400 hover:text-fija-900 text-sm px-1"><svg class="f-ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
                         <button type="button" onclick="runSearch(true)" title="Buscar" class="absolute right-1.5 top-1.5 bg-fija-900 text-white rounded-md px-2.5 py-1.5 text-xs font-semibold hover:bg-fija-800 transition-colors">Buscar</button>
                     </div>
                     <!-- SUGERENCIAS DE BÚSQUEDA (estilo Amazon) -->
                     <div id="search-suggest" role="listbox" class="hide absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden z-50 max-h-[420px] overflow-y-auto"></div>
                 </div>
                 <div class="flex items-center space-x-4 sm:space-x-5">
-                    <button type="button" onclick="toggleLangMenu()" class="hidden lg:flex items-center gap-1.5 text-xs text-gray-500 hover:text-fija-900 transition-colors"><i class="fa-solid fa-globe"></i><span id="lang-label">ES</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    <button type="button" onclick="toggleLangMenu()" class="hidden lg:flex items-center gap-1.5 text-xs text-gray-500 hover:text-fija-900 transition-colors"><svg class="f-ic" aria-hidden="true"><use href="#i-globe"/></svg><span id="lang-label">ES</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
                     <a href="backend.html" target="_blank" id="nav-backend-link" title="Área Vendedores" class="text-gray-500 hover:text-fija-900 transition-colors hide hidden">
                         <i class="fa-solid fa-gear text-lg"></i>
                     </a>
-                    <button type="button" onclick="openOrdersLookup()" title="Rastrear pedido" class="text-gray-500 hover:text-fija-900 transition-colors hidden sm:block"><i class="fa-solid fa-location-crosshairs text-lg"></i></button>
+                    <button type="button" onclick="openOrdersLookup()" title="Rastrear pedido" class="text-gray-500 hover:text-fija-900 transition-colors hidden sm:block"><svg class="f-ic" style="font-size:1.15rem;width:1.15rem;height:1.15rem" aria-hidden="true"><use href="#i-target"/></svg></button>
                     <button id="nav-login-btn" onclick="openAuthModal()" class="text-sm font-medium text-gray-600 hover:text-fija-900 transition-colors">Identifícate</button>
                     <div id="nav-user-info" class="text-sm font-medium text-fija-900 hide flex items-center cursor-pointer group relative">
-                        <i id="nav-user-icon" class="fa-regular fa-circle-user mr-2 text-lg"></i>
+                        <svg id="nav-user-icon" class="f-ic mr-2" style="font-size:1.15rem;width:1.15rem;height:1.15rem" aria-hidden="true"><use href="#i-user"/></svg>
                         <img id="nav-user-photo" alt="" class="w-6 h-6 rounded-full object-cover mr-2 hidden">
                         <span id="nav-username" class="mr-1 hidden sm:inline">Usuario</span>
                         <i class="fa-solid fa-chevron-down text-xs"></i>
@@ -2259,19 +2297,19 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                     <i class="fa-solid fa-bars"></i> Todos
                 </button>
                 <span class="opacity-25 shrink-0">|</span>
-                <button type="button" onclick="navigate('todaysDeals')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2 font-semibold"><i class="fa-solid fa-tag mr-1 text-fija-gold"></i>Ofertas del día</button>
+                <button type="button" onclick="navigate('todaysDeals')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2 font-semibold"><svg class="f-ic mr-1 text-fija-gold" aria-hidden="true"><use href="#i-tag"/></svg>Ofertas del día</button>
                 <button type="button" onclick="navigate('newArrivals')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Novedades</button>
                 <button type="button" onclick="navigate('bestsellers')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Más vendidos</button>
                 <button type="button" onclick="navigate('topRated')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Mejor valorados</button>
                 <button type="button" onclick="navigate('under25')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Menos de 25 €</button>
-                <button type="button" onclick="openCompare()" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2"><i class="fa-solid fa-code-compare mr-1"></i>Comparar <span id="cmp-count-m" class="bg-fija-gold text-fija-900 font-bold rounded-full px-1.5 text-[10px]">0</span></button>
-                <button type="button" onclick="navigate('trending')" class="hover:text-fija-gold transition-colors py-2 px-2"><i class="fa-solid fa-fire mr-1"></i>Tendencias</button>
+                <button type="button" onclick="openCompare()" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-compare"/></svg>Comparar <span id="cmp-count-m" class="bg-fija-gold text-fija-900 font-bold rounded-full px-1.5 text-[10px]">0</span></button>
+                <button type="button" onclick="navigate('trending')" class="hover:text-fija-gold transition-colors py-2 px-2"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-flame"/></svg>Tendencias</button>
                 <button type="button" onclick="navigate('deals')" class="hover:text-fija-gold transition-colors py-2 px-2"><i class="fa-solid fa-tag mr-1"></i>Todas las ofertas</button>
-                <button type="button" onclick="navigate('customerReviews')" class="hover:text-fija-gold transition-colors py-2 px-2"><i class="fa-solid fa-comment-dots mr-1"></i>Opiniones</button>
+                <button type="button" onclick="navigate('customerReviews')" class="hover:text-fija-gold transition-colors py-2 px-2"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-chat"/></svg>Opiniones</button>
                 <button type="button" onclick="openHelp()" class="hover:text-fija-gold transition-colors py-2 px-2">Ayuda</button>
                 <button type="button" onclick="openStoresDirectory()" class="hover:text-fija-gold transition-colors py-2 px-2">Tiendas</button>
-                <button type="button" onclick="toggleTheme()" title="Modo oscuro" class="hover:text-fija-gold transition-colors py-2 px-2"><i class="fa-solid fa-moon"></i></button>
-                <button type="button" data-wm-btn onclick="requestRemoveWatermark()" title="Quitar marca de agua" class="hover:text-fija-gold transition-colors py-2 px-2"><i class="fa-solid fa-droplet"></i></button>
+                <button type="button" onclick="toggleTheme()" title="Modo oscuro" class="hover:text-fija-gold transition-colors py-2 px-2"><svg class="f-ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+                <button type="button" data-wm-btn onclick="requestRemoveWatermark()" title="Quitar marca de agua" class="hover:text-fija-gold transition-colors py-2 px-2"><svg class="f-ic" aria-hidden="true"><use href="#i-droplet"/></svg></button>
             </div>
         </div>
         <!-- MEGAMENÚ / BARRA DE CATEGORÍAS (estilo Amazon) -->
@@ -2282,20 +2320,20 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                         <i class="fa-solid fa-bars"></i> Todos
                     </button>
                     <span class="opacity-25 shrink-0">|</span>
-                    <button type="button" onclick="navigate('todaysDeals')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2 font-semibold"><i class="fa-solid fa-tag mr-1 text-fija-gold"></i>Ofertas del día</button>
+                    <button type="button" onclick="navigate('todaysDeals')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2 font-semibold"><svg class="f-ic mr-1 text-fija-gold" aria-hidden="true"><use href="#i-tag"/></svg>Ofertas del día</button>
                     <button type="button" onclick="navigate('newArrivals')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Novedades</button>
                     <button type="button" onclick="navigate('bestsellers')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Más vendidos</button>
                     <button type="button" onclick="navigate('topRated')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Mejor valorados</button>
                     <button type="button" onclick="navigate('under25')" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2">Menos de 25 €</button>
-                    <button type="button" onclick="openCompare()" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2"><i class="fa-solid fa-code-compare mr-1"></i>Comparar <span id="cmp-count" class="bg-fija-gold text-fija-900 font-bold rounded-full px-1.5 text-[10px]">0</span></button>
+                    <button type="button" onclick="openCompare()" class="hover:text-fija-gold transition-colors shrink-0 py-2 px-2"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-compare"/></svg>Comparar <span id="cmp-count" class="bg-fija-gold text-fija-900 font-bold rounded-full px-1.5 text-[10px]">0</span></button>
                     <div class="ml-auto flex items-center gap-3 shrink-0 pl-4">
-                        <button type="button" onclick="navigate('trending')" class="hover:text-fija-gold transition-colors py-2"><i class="fa-solid fa-fire mr-1"></i>Tendencias</button>
+                        <button type="button" onclick="navigate('trending')" class="hover:text-fija-gold transition-colors py-2"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-flame"/></svg>Tendencias</button>
                         <button type="button" onclick="navigate('deals')" class="hover:text-fija-gold transition-colors py-2"><i class="fa-solid fa-tag mr-1"></i>Todas las ofertas</button>
-                        <button type="button" onclick="navigate('customerReviews')" class="hover:text-fija-gold transition-colors py-2"><i class="fa-solid fa-comment-dots mr-1"></i>Opiniones</button>
+                        <button type="button" onclick="navigate('customerReviews')" class="hover:text-fija-gold transition-colors py-2"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-chat"/></svg>Opiniones</button>
                         <button type="button" onclick="openHelp()" class="hover:text-fija-gold transition-colors py-2">Ayuda</button>
                         <button type="button" onclick="openStoresDirectory()" class="hover:text-fija-gold transition-colors py-2">Tiendas</button>
-                        <button type="button" onclick="toggleTheme()" id="theme-btn" title="Modo oscuro" class="hover:text-fija-gold transition-colors py-2"><i class="fa-solid fa-moon"></i></button>
-                        <button type="button" data-wm-btn onclick="requestRemoveWatermark()" title="Quitar marca de agua" class="hover:text-fija-gold transition-colors py-2"><i class="fa-solid fa-droplet"></i></button>
+                        <button type="button" onclick="toggleTheme()" id="theme-btn" title="Modo oscuro" class="hover:text-fija-gold transition-colors py-2"><svg class="f-ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+                        <button type="button" data-wm-btn onclick="requestRemoveWatermark()" title="Quitar marca de agua" class="hover:text-fija-gold transition-colors py-2"><svg class="f-ic" aria-hidden="true"><use href="#i-droplet"/></svg></button>
                     </div>
                 </div>
             </div>
@@ -2349,11 +2387,11 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                                     <span class="inline-block text-red-400 text-xs font-bold uppercase tracking-[0.25em] mb-3">Ofertas Relámpago</span>
                                     <h2 class="text-4xl md:text-5xl font-black leading-tight mb-4">Hasta <span class="text-red-400">-70%</span> hoy</h2>
                                     <p class="text-gray-300 mb-6 max-w-md">Las ofertas más fuertes del marketplace duran poco. Aprovecha el contador y llévate tu producto hoy mismo en Click &amp; Collect.</p>
-                                    <button onclick="event.stopPropagation(); navigate('todaysDeals')" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors"><i class="fa-solid fa-bolt mr-2"></i>Ver ofertas</button>
+                                    <button onclick="event.stopPropagation(); navigate('todaysDeals')" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors"><svg class="f-ic mr-2" aria-hidden="true"><use href="#i-bolt"/></svg>Ver ofertas</button>
                                 </div>
                                 <div class="hidden md:grid grid-cols-2 gap-4">
-                                    <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/10"><i class="fa-solid fa-percent text-red-400 text-xl mb-2"></i><p class="font-semibold">Descuentos</p><p class="text-xs text-gray-300">Hasta 70% off</p></div>
-                                    <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/10"><i class="fa-solid fa-clock text-red-400 text-xl mb-2"></i><p class="font-semibold">Solo hoy</p><p class="text-xs text-gray-300">Termina a medianoche</p></div>
+                                    <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/10"><svg class="f-ic block text-red-400 text-xl mb-2" aria-hidden="true"><use href="#i-percent"/></svg><p class="font-semibold">Descuentos</p><p class="text-xs text-gray-300">Hasta 70% off</p></div>
+                                    <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/10"><svg class="f-ic block text-red-400 text-xl mb-2" aria-hidden="true"><use href="#i-clock"/></svg><p class="font-semibold">Solo hoy</p><p class="text-xs text-gray-300">Termina a medianoche</p></div>
                                 </div>
                             </div>
                         </div>
@@ -2393,21 +2431,21 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
 
                 <!-- ACCESOS RÁPIDOS -->
                 <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8" id="quick-access">
-                    <button type="button" onclick="navigate('todaysDeals')" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-fija-gold transition-colors text-left">
-                        <span class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt"></i></span>
-                        <span><span class="block font-bold text-sm">Ofertas del día</span><span class="block text-[11px] text-gray-500">Hasta -70%</span></span>
+                    <button type="button" onclick="navigate('todaysDeals')" class="qa-card">
+                        <span class="qa-ic"><svg class="f-ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+                        <span class="qa-tx"><b>Ofertas del día</b><em>Hasta -70%</em></span>
                     </button>
-                    <button type="button" onclick="navigate('newArrivals')" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-fija-gold transition-colors text-left">
-                        <span class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                        <span><span class="block font-bold text-sm">Novedades</span><span class="block text-[11px] text-gray-500">Recién llegados</span></span>
+                    <button type="button" onclick="navigate('newArrivals')" class="qa-card">
+                        <span class="qa-ic"><svg class="f-ic" aria-hidden="true"><use href="#i-spark"/></svg></span>
+                        <span class="qa-tx"><b>Novedades</b><em>Recién llegados</em></span>
                     </button>
-                    <button type="button" onclick="openGiftCards()" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-fija-gold transition-colors text-left">
-                        <span class="w-10 h-10 rounded-lg bg-fija-gold/15 text-fija-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-gift"></i></span>
-                        <span><span class="block font-bold text-sm">Tarjetas regalo</span><span class="block text-[11px] text-gray-500">Envíala a quien quieras</span></span>
+                    <button type="button" onclick="openGiftCards()" class="qa-card">
+                        <span class="qa-ic"><svg class="f-ic" aria-hidden="true"><use href="#i-gift"/></svg></span>
+                        <span class="qa-tx"><b>Tarjetas regalo</b><em>Envíala a quien quieras</em></span>
                     </button>
-                    <button type="button" onclick="openRoulette()" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-fija-gold transition-colors text-left">
-                        <span class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-dice"></i></span>
-                        <span><span class="block font-bold text-sm">Rueda de la suerte</span><span class="block text-[11px] text-gray-500">Gana un 10%</span></span>
+                    <button type="button" onclick="openRoulette()" class="qa-card">
+                        <span class="qa-ic"><svg class="f-ic" aria-hidden="true"><use href="#i-wheel"/></svg></span>
+                        <span class="qa-tx"><b>Rueda de la suerte</b><em>Gana un 10%</em></span>
                     </button>
                 </section>
 
@@ -2468,7 +2506,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                         <span class="text-sm font-medium"><i class="fa-regular fa-square-check mr-1.5"></i><span id="bulk-count">0</span> seleccionados</span>
                         <div class="flex flex-wrap gap-2 ml-auto">
                             <button type="button" onclick="bulkAddToCart()" class="bg-fija-gold text-fija-900 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-yellow-500 transition-colors"><i class="fa-solid fa-cart-plus mr-1"></i>Añadir a la cesta</button>
-                            <button type="button" onclick="bulkCompare()" class="bg-white/15 hover:bg-white/25 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"><i class="fa-solid fa-code-compare mr-1"></i>Comparar</button>
+                            <button type="button" onclick="bulkCompare()" class="bg-white/15 hover:bg-white/25 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-compare"/></svg>Comparar</button>
                             <button type="button" onclick="bulkSaveList()" class="bg-white/15 hover:bg-white/25 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"><i class="fa-regular fa-heart mr-1"></i>Guardar</button>
                             <button type="button" onclick="bulkCancel()" class="bg-white/15 hover:bg-white/25 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">Cancelar</button>
                         </div>
@@ -2513,7 +2551,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                 <!-- TICKER DE OFERTAS CON CUENTA ATRÁS -->
                 <section id="deals-ticker" class="mb-8 bg-gradient-to-r from-red-600 to-fija-900 rounded-2xl px-6 py-4 text-white flex flex-wrap items-center gap-4 cursor-pointer" onclick="navigate('todaysDeals')">
                     <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-bolt text-fija-gold text-2xl"></i>
+                        <svg class="f-ic text-fija-gold" style="font-size:1.5rem;width:1.5rem;height:1.5rem" aria-hidden="true"><use href="#i-bolt"/></svg>
                         <div><p class="font-bold leading-tight">Ofertas Relámpago</p><p class="text-xs text-white/70">Termina en</p></div>
                     </div>
                     <div class="flex items-center gap-2 countdown ml-auto" id="deal-countdown">
@@ -2947,56 +2985,242 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
     
     <!-- Chatbot especializado FIJA -->
     <style>
-        /* Ventana del chatbot: tamano FIJO (CSS propio, no depende de Tailwind) */
-        #chatbot-panel {
-            position: fixed; left: 1.5rem; bottom: 6rem; z-index: 60;
-            display: none; flex-direction: column;
-            width: 360px; height: 480px;
-            max-width: calc(100vw - 2rem); max-height: calc(100vh - 8rem);
-            background: #fff; border: 1px solid #e5e7eb; border-radius: 1rem;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,.25);
-            overflow: hidden;
+        /* ============================================================
+           ASISTENTE FIJA — panel de conserjeria (estilo boutique)
+           ============================================================ */
+        .f-ic { width: 1em; height: 1em; display: inline-block; vertical-align: -.125em;
+                fill: none; stroke: currentColor; stroke-width: 1.5;
+                stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+        .hero-slide svg.f-ic.text-xl { width: 24px; height: 24px; }
+        .qa-card { display: flex; align-items: center; gap: 14px; padding: 15px 17px;
+                   background: #fff; border: 1px solid rgba(23,21,15,.10); border-radius: 14px;
+                   text-align: left; transition: transform .32s cubic-bezier(.22,.61,.36,1), border-color .3s, box-shadow .3s; }
+        .qa-card:hover { transform: translateY(-2px); border-color: rgba(200,162,74,.55);
+                         box-shadow: 0 14px 30px -20px rgba(23,21,15,.5); }
+        .qa-ic { width: 38px; height: 38px; border-radius: 10px; flex: 0 0 auto;
+                 display: flex; align-items: center; justify-content: center;
+                 color: #8a6d2f; background: linear-gradient(160deg,#fbf5e5,#f3e7cb);
+                 border: 1px solid rgba(200,162,74,.25); transition: .3s; }
+        .qa-ic svg { width: 19px; height: 19px; }
+        .qa-card:hover .qa-ic { color: #fdfaf2; background: linear-gradient(160deg,#c8a24a,#a9843a); border-color: transparent; }
+        .qa-tx b { display: block; font-size: 13px; font-weight: 600; color: #1f1c15; letter-spacing: .004em; }
+        .qa-tx em { display: block; font-style: normal; font-size: 11px; color: #8b8477; margin-top: 2px; }
+        .dark .qa-card, body.fija-night .qa-card { background: #16150f; border-color: rgba(255,255,255,.10); }
+        .dark .qa-tx b, body.fija-night .qa-tx b { color: #f1ece0; }
+        .dark .qa-tx em, body.fija-night .qa-tx em { color: #9d9686; }
+
+        /* --- boton flotante: sello, no robot --- */
+        #chatbot-fab {
+            width: 56px; height: 56px; border-radius: 999px; border: 1px solid rgba(200,162,74,.5);
+            background: radial-gradient(120% 120% at 32% 22%, #2b261c 0%, #14120e 72%);
+            color: #e4c383; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 12px 26px -10px rgba(20,18,14,.6), inset 0 0 0 1px rgba(255,255,255,.05);
+            transition: transform .35s cubic-bezier(.22,.61,.36,1), box-shadow .35s, color .3s;
         }
-        #chatbot-panel.is-open { display: flex; }
-        #chatbot-panel > * { flex-shrink: 0; }
+        #chatbot-fab:hover { transform: translateY(-2px); color: #f0d49c;
+            box-shadow: 0 18px 32px -12px rgba(20,18,14,.62), inset 0 0 0 1px rgba(255,255,255,.05); }
+        #chatbot-fab svg { width: 26px; height: 26px; }
+        #chatbot-fab::after {
+            content: ''; position: absolute; top: 7px; right: 8px; width: 6px; height: 6px;
+            border-radius: 999px; background: #c8a24a; box-shadow: 0 0 0 3px rgba(200,162,74,.16);
+        }
+        #chatbot-fab.cb-hidden { display: none !important; }
+
+        /* --- ventana --- */
+        #chatbot-panel {
+            position: fixed; left: 24px; bottom: 24px; z-index: 100;
+            display: none; flex-direction: column; overflow: hidden;
+            width: 374px; height: min(566px, calc(100vh - 120px)); height: min(566px, calc(100dvh - 120px));
+            max-width: calc(100vw - 32px);
+            background: #fbf9f4; border: 1px solid rgba(23,21,15,.10); border-radius: 20px;
+            box-shadow: 0 34px 80px -34px rgba(23,21,15,.5), 0 3px 10px rgba(23,21,15,.05);
+            transform-origin: 0 100%;
+        }
+        #chatbot-panel.is-open { display: flex; animation: cbpIn .34s cubic-bezier(.22,.61,.36,1); }
+        @keyframes cbpIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+        #chatbot-panel > * { flex: 0 0 auto; }
         #chatbot-panel #chatbot-msgs {
             flex: 1 1 auto; min-height: 0; overflow-y: auto;
             overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
         }
-        #chatbot-panel #chatbot-chips { max-height: 84px; overflow-y: auto; }
-        /* Indicador de "escribiendo" */
-        .bot-dots { display: inline-flex; gap: 3px; align-items: center; height: 14px; }
-        .bot-dots i { width: 5px; height: 5px; border-radius: 999px; background: #9ca3af; animation: botBounce 1.2s infinite ease-in-out; }
-        .bot-dots i:nth-child(2) { animation-delay: .15s; }
-        .bot-dots i:nth-child(3) { animation-delay: .3s; }
-        @keyframes botBounce { 0%, 80%, 100% { transform: translateY(0); opacity: .5 } 40% { transform: translateY(-4px); opacity: 1 } }
+
+        /* cabecera */
+        #chatbot-panel .cbp-head {
+            display: flex; align-items: center; gap: 12px; padding: 15px 16px;
+            background: #151310; color: #f6f1e6; position: relative;
+        }
+        #chatbot-panel .cbp-head { box-shadow: 0 12px 22px -18px rgba(23,21,15,.55); }
+        #chatbot-panel .cbp-head::before {
+            content: ''; position: absolute; left: 0; right: 0; bottom: -15px; height: 15px;
+            background: linear-gradient(to bottom, rgba(21,19,16,.22), rgba(21,19,16,0));
+            pointer-events: none; z-index: 2;
+        }
+        #chatbot-panel .cbp-head::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(200,162,74,.55), transparent);
+        }
+        .cbp-seal {
+            width: 36px; height: 36px; border-radius: 999px; flex: 0 0 auto;
+            display: flex; align-items: center; justify-content: center;
+            color: #e3c07a; border: 1px solid rgba(200,162,74,.45);
+            background: radial-gradient(circle at 32% 26%, rgba(200,162,74,.20), transparent 72%);
+        }
+        .cbp-seal svg { width: 21px; height: 21px; }
+        .cbp-id { flex: 1 1 auto; min-width: 0; }
+        .cbp-title {
+            font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 15px;
+            line-height: 1.15; letter-spacing: .005em; color: #f7f2e7;
+        }
+        #chatbot-status {
+            margin-top: 4px; font-size: 10.5px; letter-spacing: .035em; color: #c8a24a;
+            display: flex; align-items: center; gap: 5px; line-height: 1.2;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        #chatbot-status .f-ic { width: 11px; height: 11px; opacity: .9; }
+        .cbp-close {
+            width: 30px; height: 30px; border-radius: 999px; flex: 0 0 auto;
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(246,241,230,.6); transition: color .2s, background .2s;
+        }
+        .cbp-close:hover { color: #e9cd92; background: rgba(255,255,255,.08); }
+        .cbp-close svg { width: 15px; height: 15px; }
+
+        /* hilo */
+        #chatbot-msgs {
+            padding: 16px 14px; display: flex; flex-direction: column; gap: 10px;
+            background: linear-gradient(172deg, #faf7ef 0%, #f5f1e7 58%, #f4efe4 100%);
+        }
+        .cbp-b {
+            max-width: 87%; background: #fff; border: 1px solid rgba(23,21,15,.09);
+            border-radius: 14px 14px 14px 4px; padding: 10px 12px;
+            font-size: 13px; line-height: 1.55; color: #2b271e;
+            box-shadow: 0 1px 2px rgba(23,21,15,.035);
+        }
+        .cbp-b b, .cbp-b strong { font-weight: 600; color: #17150f; }
+        /* botones dentro de una respuesta: capsula, no rectangulo Tailwind */
+        .cbp-b button.bg-fija-900, .cbp-b a.bg-fija-900 {
+            background: #151310 !important; color: #e9cd92 !important;
+            border-radius: 999px !important; padding: 7px 14px !important;
+            font-size: 11.5px !important; letter-spacing: .03em; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 5px; margin-top: 6px;
+        }
+        .cbp-b button.bg-fija-900:hover, .cbp-b a.bg-fija-900:hover { background: #c8a24a !important; color: #151310 !important; }
+        .cbp-b button.bg-gray-50, .cbp-b .bg-gray-50 { border-radius: 10px !important; }
+        .cbp-b a { color: #8a6d2f; text-decoration: underline; text-underline-offset: 2px; }
+        .cbp-u {
+            max-width: 87%; background: #1b1813; color: #f4efe2;
+            border-radius: 14px 14px 4px 14px; padding: 10px 12px;
+            font-size: 13px; line-height: 1.5;
+        }
+        #chatbot-msgs .bot-dots i { background: #b5ab96; }
         #chatbot-msgs table { border-collapse: collapse; }
         #chatbot-msgs table td { vertical-align: middle; }
-        /* Movil: pantalla completa, sin crecer nunca */
+
+        /* sugerencias */
+        #chatbot-chips {
+            display: flex; flex-wrap: wrap; gap: 6px; max-height: 98px; overflow-y: auto;
+            padding: 10px 14px 12px; background: #fbf9f4; border-top: 1px solid rgba(23,21,15,.06);
+        }
+        #chatbot-chips button {
+            font-size: 11px; letter-spacing: .02em; white-space: nowrap;
+            color: #3b3527; background: #fff; border: 1px solid rgba(23,21,15,.14);
+            border-radius: 999px; padding: 6px 11px; transition: .22s;
+        }
+        #chatbot-chips button:hover { background: #151310; border-color: #151310; color: #e9cd92; }
+
+        /* entrada */
+        #chatbot-panel .cbp-form {
+            display: flex; align-items: center; gap: 8px;
+            padding: 12px 14px calc(17px + env(safe-area-inset-bottom, 0px));
+            background: #fbf9f4; border-top: 1px solid rgba(23,21,15,.07);
+        }
+        #chatbot-input {
+            flex: 1 1 auto; min-width: 0; height: 41px !important; min-height: 41px !important;
+            padding: 0 15px; border-radius: 999px;
+            border: 1px solid rgba(23,21,15,.14); background: #fff;
+            font-size: 13px; color: #221f18; outline: none; transition: .22s;
+        }
+        #chatbot-input::placeholder { color: #9a9483; }
+        #chatbot-input:focus { border-color: rgba(200,162,74,.62); box-shadow: 0 0 0 3px rgba(200,162,74,.10); }
+        #chatbot-send {
+            width: 41px; height: 41px; border-radius: 999px; flex: 0 0 auto;
+            display: flex; align-items: center; justify-content: center;
+            background: #151310; color: #e9cd92; transition: .25s;
+        }
+        #chatbot-send:hover { background: #c8a24a; color: #151310; }
+        #chatbot-send svg { width: 18px; height: 18px; }
+        /* con el asistente abierto, fuera adornos flotantes que lo tapaban */
+        body.cb-open #fx-dots,
+        body.cb-open #fx-bottom-nav,
+        body.cb-open #fx-progress-pct,
+        body.cb-open #back-to-top,
+        body.cb-open #chatbot-fab,
+        body.cb-open #fx-filter-drawer { display: none !important; }
+
+        #chatbot-panel .fx-scanline::after,
+        #chatbot-panel .fx-shine::after,
+        #chatbot-panel .fx-glow-ring::after { display: none !important; }
+
+        /* noche */
+        .dark #chatbot-panel, body.fija-night #chatbot-panel { background: #12110e; border-color: rgba(255,255,255,.10); }
+        .dark #chatbot-msgs, body.fija-night #chatbot-msgs { background: linear-gradient(172deg, #14120f 0%, #0e0d0b 62%, #0b0a08 100%); }
+        .dark .cbp-b, body.fija-night .cbp-b { background: #1a1814; border-color: rgba(255,255,255,.08); color: #e8e3d6; }
+        .dark .cbp-u, body.fija-night .cbp-u { background: #2c271d; color: #f6f1e6; border: 1px solid rgba(200,162,74,.18); }
+        .dark .cbp-b button.bg-fija-900, body.fija-night .cbp-b button.bg-fija-900 {
+            background: #c8a24a !important; color: #151310 !important;
+        }
+        .dark .cbp-b b, .dark .cbp-b strong,
+        body.fija-night .cbp-b b, body.fija-night .cbp-b strong { color: #fbf6ea; }
+        .dark #chatbot-chips, body.fija-night #chatbot-chips { background: #12110e; border-color: rgba(255,255,255,.07); }
+        .dark #chatbot-chips button, body.fija-night #chatbot-chips button { background: #1a1814; border-color: rgba(255,255,255,.13); color: #ded7c6; }
+        .dark #chatbot-chips button:hover, body.fija-night #chatbot-chips button:hover { background: #c8a24a; border-color: #c8a24a; color: #151310; }
+        .dark .cbp-form, body.fija-night .cbp-form { background: #12110e; border-color: rgba(255,255,255,.08); }
+        .dark #chatbot-input, body.fija-night #chatbot-input { background: #1a1814; border-color: rgba(255,255,255,.13); color: #efeade; }
+
+        /* movil: los flotantes suben por encima de la barra inferior */
+        @media (max-width: 767px) {
+            #chatbot-fab { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; left: 14px; }
+            #back-to-top { display: none !important; }
+            #fija-top { bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important; right: 14px; }
+            body > button[onclick="openWhatsAppHelp()"] { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; right: 14px; }
+            #fx-progress-pct { display: none !important; }
+        }
+
+        /* movil: pantalla completa */
         @media (max-width: 640px) {
             #chatbot-panel {
                 top: 0; right: 0; bottom: 0; left: 0;
                 width: 100%; height: 100vh; height: 100dvh;
                 max-width: none; max-height: none;
-                border: 0; border-radius: 0; z-index: 80;
+                border: 0; border-radius: 0; z-index: 120;
             }
             body.cb-open { overflow: hidden; }
-            #chatbot-panel > div:last-child { padding-bottom: calc(.625rem + env(safe-area-inset-bottom, 0px)); }
-            #chatbot-fab.cb-hidden { display: none; }
+            #chatbot-panel .cbp-head { padding-top: calc(15px + env(safe-area-inset-top, 0px)); }
         }
     </style>
-    <button type="button" onclick="toggleChatbot()" id="chatbot-fab" class="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-fija-900 text-fija-gold shadow-lg hover:bg-fija-800 transition-all flex items-center justify-center text-xl" title="Asistente FIJA"><i class="fa-solid fa-robot"></i></button>
-    <div id="chatbot-panel">
-        <div class="bg-fija-900 text-white px-4 py-3 flex items-center gap-3 shrink-0">
-            <div class="w-9 h-9 rounded-full gold-gradient flex items-center justify-center"><i class="fa-solid fa-robot text-fija-900"></i></div>
-            <div class="flex-1 min-w-0"><p class="font-bold text-sm leading-tight">Asistente FIJA</p><p id="chatbot-status" class="text-[11px] text-fija-gold">Responde al instante · 24/7</p></div>
-            <button type="button" onclick="toggleChatbot()" class="text-white/70 hover:text-white text-lg leading-none">&times;</button>
+
+    <button type="button" onclick="toggleChatbot()" id="chatbot-fab" class="fixed bottom-6 left-6 z-40" title="Asistente FIJA" aria-label="Abrir el asistente">
+        <svg class="f-ic" aria-hidden="true"><use href="#i-concierge"/></svg>
+    </button>
+
+    <div id="chatbot-panel" role="dialog" aria-modal="false" aria-label="Asistente FIJA">
+        <div class="cbp-head">
+            <span class="cbp-seal"><svg class="f-ic" aria-hidden="true"><use href="#i-concierge"/></svg></span>
+            <div class="cbp-id">
+                <p class="cbp-title">Asistente FIJA</p>
+                <p id="chatbot-status">Responde al instante</p>
+            </div>
+            <button type="button" class="cbp-close" onclick="toggleChatbot()" aria-label="Cerrar">
+                <svg class="f-ic" aria-hidden="true"><use href="#i-close"/></svg>
+            </button>
         </div>
-        <div id="chatbot-msgs" class="flex-1 overflow-y-auto px-3 py-3 space-y-2 bg-gray-50"></div>
-        <div id="chatbot-chips" class="px-3 pb-2 flex flex-wrap gap-1.5 bg-gray-50 shrink-0"></div>
-        <div class="p-2.5 border-t border-gray-100 flex gap-2 shrink-0 bg-white">
-            <input id="chatbot-input" class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-fija-900" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter')chatbotSend()">
-            <button type="button" onclick="chatbotSend()" class="bg-fija-900 hover:bg-fija-800 text-white w-10 h-10 rounded-full shrink-0"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+        <div id="chatbot-msgs"></div>
+        <div id="chatbot-chips"></div>
+        <div class="cbp-form">
+            <input id="chatbot-input" type="text" autocomplete="off" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter')chatbotSend()">
+            <button type="button" id="chatbot-send" onclick="chatbotSend()" aria-label="Enviar">
+                <svg class="f-ic" aria-hidden="true"><use href="#i-send"/></svg>
+            </button>
         </div>
     </div>
 
@@ -5946,14 +6170,14 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                         </div>
                         <div class="flex gap-2">
                             <button type="button" onclick="toggleFavorite('${p.id}')" class="flex-1 text-xs border border-gray-200 hover:bg-gray-50 rounded-lg py-2.5 text-gray-600 transition-colors"><i class="${fav ? 'fa-solid text-red-500' : 'fa-regular'} fa-heart mr-1"></i>${fav ? 'En favoritos' : 'Guardar'}</button>
-                            <button type="button" onclick="toggleCompare('${p.id}')" class="flex-1 text-xs border border-gray-200 hover:bg-gray-50 rounded-lg py-2.5 text-gray-600 transition-colors"><i class="fa-solid fa-code-compare mr-1"></i>${cmp ? 'Comparando' : 'Comparar'}</button>
+                            <button type="button" onclick="toggleCompare('${p.id}')" class="flex-1 text-xs border border-gray-200 hover:bg-gray-50 rounded-lg py-2.5 text-gray-600 transition-colors"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-compare"/></svg>${cmp ? 'Comparando' : 'Comparar'}</button>
                             <button type="button" onclick="setPriceAlert('${p.id}')" class="flex-1 text-xs border border-gray-200 hover:bg-gray-50 rounded-lg py-2.5 text-gray-600 transition-colors"><i class="fa-solid fa-bell mr-1"></i>Aviso</button>
                         </div>
                     </div>
                 </div>
                 <div class="border-t border-gray-100 mt-6 pt-4 flex flex-wrap gap-4 text-xs text-gray-500">
                     <span><i class="fa-solid fa-box mr-1 text-fija-gold"></i>SKU: ${escapeHtml(p.sku || ('FIJA-' + String(p.id).slice(-6).toUpperCase()))}</span>
-                    <span><i class="fa-solid fa-tag mr-1 text-fija-gold"></i>${stock} en stock</span>
+                    <span><svg class="f-ic mr-1 text-fija-gold" aria-hidden="true"><use href="#i-tag"/></svg>${stock} en stock</span>
                     <span><i class="fa-solid fa-eye mr-1 text-fija-gold"></i>${(Number(p.views) || 0)} ${(Number(p.views) || 0) === 1 ? 'visita' : 'visitas'}</span>
                     <button type="button" onclick="shareProduct()" class="hover:text-fija-900"><i class="fa-solid fa-share-nodes mr-1"></i>Compartir</button>
                     <button type="button" onclick="reportProduct('${p.id}')" class="hover:text-fija-900"><i class="fa-solid fa-flag mr-1"></i>Informar</button>
@@ -6275,7 +6499,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                 <div class="max-w-4xl">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="font-bold text-fija-900 text-lg">Comparar con otros productos</h3>
-                        <button type="button" onclick="openCompare()" class="text-sm bg-fija-900 hover:bg-fija-800 text-white px-4 py-2 rounded-lg font-medium transition-colors"><i class="fa-solid fa-code-compare mr-1"></i>Abrir comparador</button>
+                        <button type="button" onclick="openCompare()" class="text-sm bg-fija-900 hover:bg-fija-800 text-white px-4 py-2 rounded-lg font-medium transition-colors"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-compare"/></svg>Abrir comparador</button>
                     </div>
                     <div class="border border-gray-200 rounded-xl overflow-x-auto mb-5">
                         <table class="cmp-table w-full text-sm"><thead class="bg-gray-50"><tr>
@@ -7182,7 +7406,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                     <p class="text-xs text-gray-500 line-clamp-2 mb-2 hidden sm:block">${escapeHtml(p.description || '')}</p>
                     <div class="flex items-center gap-3 flex-wrap">
                         <span class="text-xs text-green-700 font-medium"><i class="fa-solid fa-boxes-packing mr-1"></i>Click &amp; Collect</span>
-                        <button type="button" onclick="event.stopPropagation(); toggleCompare('${p.id}')" class="text-xs ${isCompared(p.id) ? 'text-fija-900 font-semibold' : 'text-gray-400 hover:text-fija-900'}"><i class="fa-solid fa-code-compare mr-1"></i>Comparar</button>
+                        <button type="button" onclick="event.stopPropagation(); toggleCompare('${p.id}')" class="text-xs ${isCompared(p.id) ? 'text-fija-900 font-semibold' : 'text-gray-400 hover:text-fija-900'}"><svg class="f-ic mr-1" aria-hidden="true"><use href="#i-compare"/></svg>Comparar</button>
                         <button type="button" onclick="event.stopPropagation(); setPriceAlert('${p.id}')" class="text-xs text-gray-400 hover:text-fija-900"><i class="fa-solid fa-bell mr-1"></i>Aviso</button>
                     </div>
                 </div>
@@ -7347,7 +7571,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                     if (txt) { state.search = txt.toLowerCase(); pushSearchHistory(txt); ['search-input', 'filter-input', 'search-input-mobile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = txt; }); const cb = document.getElementById('filter-clear'); if (cb) cb.classList.remove('hide'); ensureStorefront(); buildActiveFilters(); renderStorefront(); scrollToCatalog(); }
                 };
                 rec.onerror = () => showToast('No se pudo escuchar, prueba el teclado', true);
-                rec.onend = () => { btn.innerHTML = '<i class="fa-solid fa-microphone"></i>'; };
+                rec.onend = () => { btn.innerHTML = '<svg class="f-ic" aria-hidden="true"><use href="#i-mic"/></svg>'; };
                 rec.start(); showToast('Escuchando... di lo que buscas');
             } catch (e) { showToast('Búsqueda por voz no disponible', true); }
         };
@@ -8634,8 +8858,8 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 const st = document.getElementById('chatbot-status');
                 const cfg = botAiCfg();
                 if (st) st.innerHTML = cfg.open
-                    ? '<i class="fa-solid fa-wand-magic-sparkles"></i> Modo abierto · pregúntame lo que quieras'
-                    : '<i class="fa-solid fa-store"></i> Asistente FIJA · temas de la tienda';
+                    ? '<svg class="f-ic" aria-hidden="true"><use href="#i-spark"/></svg> Modo abierto · cualquier pregunta'
+                    : '<svg class="f-ic" aria-hidden="true"><use href="#i-bag"/></svg> Solo temas de la tienda';
                 renderChatChips();
                 if (!document.getElementById('chatbot-msgs').children.length) {
                     botPush('bot', '¡Hola! Soy el asistente de FIJA. Puedo <b>buscar productos</b>, decirte las <b>ofertas del día</b>, <b>rastrear tu pedido</b>, comparar precios, <b>decirte la hora, el día o el tiempo que hace</b> o abrir una incidencia para soporte.'
@@ -8653,13 +8877,13 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             if (who === 'typing') {
                 el.id = 'chatbot-typing';
                 el.className = 'flex items-start gap-2';
-                el.innerHTML = '<div class="bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm"><span class="bot-dots"><i></i><i></i><i></i></span></div>';
+                el.innerHTML = '<div class="cbp-b"><span class="bot-dots"><i></i><i></i><i></i></span></div>';
                 box.appendChild(el); box.scrollTop = box.scrollHeight; return;
             }
             el.className = who === 'bot' ? 'flex items-start gap-2' : 'flex justify-end';
             el.innerHTML = who === 'bot'
-                ? `<div class="max-w-[85%] bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-3 py-2 text-sm shadow-sm">${html}</div>`
-                : `<div class="max-w-[85%] bg-fija-900 text-white rounded-2xl rounded-tr-sm px-3 py-2 text-sm">${html}</div>`;
+                ? `<div class="cbp-b">${html}</div>`
+                : `<div class="cbp-u">${html}</div>`;
             box.appendChild(el); box.scrollTop = box.scrollHeight;
         }
         function botTyping(on) {
@@ -8669,7 +8893,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
         function renderChatChips(list) {
             const box = document.getElementById('chatbot-chips'); if (!box) return;
             const chips = list || ['Ofertas del día', 'Qué tiempo hace', 'Rastrear pedido', 'Devoluciones', 'Buscar producto'];
-            box.innerHTML = chips.map(c => `<button type="button" data-q="${escapeHtml(c)}" onclick="chatbotQuick(this.dataset.q)" class="text-[11px] border border-fija-900/30 text-fija-900 rounded-full px-2.5 py-1 hover:bg-fija-50">${escapeHtml(c)}</button>`).join('');
+            box.innerHTML = chips.map(c => `<button type="button" data-q="${escapeHtml(c)}" onclick="chatbotQuick(this.dataset.q)">${escapeHtml(c)}</button>`).join('');
         }
         window.chatbotQuick = (t) => {
             const map = { 'Ver categorías': 'categorías', 'Ver categorías ': 'categorías', 'Más barato': 'algo más barato', 'Compáralos': 'compáralos', 'Todo el catálogo': 'catálogo', 'Mis pedidos': 'mi pedido', 'Ir a la cesta': 'cupones', 'Puntos de recogida': 'puntos de recogida', 'Hablar con una persona': 'hablar con una persona', 'Productos': 'qué puedes hacer', 'Recogida': 'cómo funciona la recogida', 'Contactar soporte': 'contactar con soporte', 'Rastrear pedido': 'rastrear mi pedido', 'Devoluciones': 'devoluciones', 'Buscar producto': 'qué productos tienes', 'Ofertas del día': 'ofertas del día', 'Cupones': 'cupones' };
@@ -8795,7 +9019,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             document.body.classList.toggle('text-gray-100', dark);
             document.body.classList.toggle('bg-fija-50', !dark);
             const btn = document.getElementById('theme-btn');
-            if (btn) btn.innerHTML = dark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+            if (btn) btn.innerHTML = dark ? '<svg class="f-ic" aria-hidden="true"><use href="#i-sun"/></svg>' : '<svg class="f-ic" aria-hidden="true"><use href="#i-moon"/></svg>';
         }
         // ---------- 21. IDIOMA ----------
         window.toggleLangMenu = () => { const m = document.getElementById('lang-menu'); if (m) m.classList.toggle('hide'); };
@@ -9501,7 +9725,7 @@ Recibes este correo porque compraste en ${escapeHtml(store)} con la cuenta ${esc
             const sec = document.getElementById('brands-section');
             if (!brands.length) { if (sec) sec.classList.add('hide'); return; }
             if (sec) sec.classList.remove('hide');
-            el.innerHTML = brands.map(b => `<button type="button" onclick="filterByBrand('${escapeHtml(b)}')" class="brand-chip"><i class="fa-solid fa-tag mr-1 text-fija-gold"></i>${escapeHtml(b)}</button>`).join('') +
+            el.innerHTML = brands.map(b => `<button type="button" onclick="filterByBrand('${escapeHtml(b)}')" class="brand-chip"><svg class="f-ic mr-1 text-fija-gold" aria-hidden="true"><use href="#i-tag"/></svg>${escapeHtml(b)}</button>`).join('') +
                 `<button type="button" onclick="navigate('topBrands')" class="brand-chip bg-fija-900 text-white hover:bg-fija-800"><i class="fa-solid fa-certificate mr-1"></i>Ver todo</button>`;
         }
         window.renderBrandsStrip = renderBrandsStrip;
@@ -11217,7 +11441,7 @@ const FIJA_THEMES = {
         };
         window.openSupportChat = () => showGenericModal('Soporte FIJA', `
             <div class="space-y-3">
-                <div class="bg-fija-50 rounded-xl p-3 text-sm"><i class="fa-solid fa-robot text-fija-gold mr-2"></i>Hola 👋 Soy el asistente de FIJA. Dime qué necesitas y te ayudo.</div>
+                <div class="bg-fija-50 rounded-xl p-3 text-sm"><svg class="f-ic text-fija-gold mr-2" aria-hidden="true"><use href="#i-concierge"/></svg>Soy el asistente de FIJA. Dime qué necesitas y te ayudo.</div>
                 <div class="flex flex-wrap gap-2">${['¿Cómo compro?', '¿Cuándo me llega?', '¿Quiero devolver algo?', 'Contactar con una persona']
                     .map(q => `<button type="button" onclick="sendSupportMsg('${escapeHtml(q)}')" class="f-btn f-btn-outline f-btn-sm">${escapeHtml(q)}</button>`).join('')}</div>
                 <div id="support-log" class="space-y-2 text-sm"></div>
@@ -11237,7 +11461,7 @@ const FIJA_THEMES = {
                 if (/compr|pagar|pago/.test(low)) ans = 'Para comprar: añade productos a la cesta, inicia sesión y pulsa "Ir a pagar". El registro es obligatorio.';
                 else if (/llega|envío|recogida|recib/.test(low)) ans = 'Es Click & Collect: pagas y recoges en el punto del vendedor en 2 horas. Elige tu franja en la pasarela de pago.';
                 else if (/devolv|reembols|return/.test(low)) ans = 'Tienes 30 días desde la recogida. Solicítalo en Mi Cuenta → Devoluciones y te damos un código.';
-                log.innerHTML += `<div class="bg-fija-50 rounded-xl rounded-bl-sm px-3 py-2 max-w-[80%]"><i class="fa-solid fa-robot text-fija-gold mr-1"></i>${escapeHtml(ans)}</div>`;
+                log.innerHTML += `<div class="bg-fija-50 rounded-xl rounded-bl-sm px-3 py-2 max-w-[80%]"><svg class="f-ic text-fija-gold mr-1" aria-hidden="true"><use href="#i-concierge"/></svg>${escapeHtml(ans)}</div>`;
                 log.scrollTop = log.scrollHeight;
             }, 600);
         };
@@ -14143,14 +14367,14 @@ Object.assign(INFO_PAGES, {
       <table class="w-full text-sm border-collapse mt-2">
         <thead><tr class="bg-gray-50"><th class="text-left p-2 border">Insignia</th><th class="text-left p-2 border">Cómo conseguirla</th></tr></thead>
         <tbody>
-          <tr><td class="p-2 border">🛍️ Primera compra</td><td class="p-2 border">Realiza tu primer pedido</td></tr>
-          <tr><td class="p-2 border">⭐ Cliente habitual</td><td class="p-2 border">Completa 5 compras</td></tr>
-          <tr><td class="p-2 border">👑 VIP FIJA</td><td class="p-2 border">Completa 10 compras</td></tr>
-          <tr><td class="p-2 border">❤️ Explorador</td><td class="p-2 border">Guarda 5 favoritos</td></tr>
-          <tr><td class="p-2 border">🔔 Hunter de precios</td><td class="p-2 border">Crea 3 alertas de precio</td></tr>
-          <tr><td class="p-2 border">📋 Organizador</td><td class="p-2 border">Crea 2 listas de compra</td></tr>
-          <tr><td class="p-2 border">🎲 Girador de la suerte</td><td class="p-2 border">Gira la ruleta de premios</td></tr>
-          <tr><td class="p-2 border">📷 Fotógrafo</td><td class="p-2 border">Publica una foto en una valoración</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-bag"/></svg> Primera compra</td><td class="p-2 border">Realiza tu primer pedido</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-spark"/></svg> Cliente habitual</td><td class="p-2 border">Completa 5 compras</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-crown"/></svg> VIP FIJA</td><td class="p-2 border">Completa 10 compras</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-heart"/></svg> Explorador</td><td class="p-2 border">Guarda 5 favoritos</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-bell"/></svg> Hunter de precios</td><td class="p-2 border">Crea 3 alertas de precio</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-list"/></svg> Organizador</td><td class="p-2 border">Crea 2 listas de compra</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-wheel"/></svg> Girador de la suerte</td><td class="p-2 border">Gira la ruleta de premios</td></tr>
+          <tr><td class="p-2 border"><svg class="f-ic" aria-hidden="true"><use href="#i-camera"/></svg> Fotógrafo</td><td class="p-2 border">Publica una foto en una valoración</td></tr>
         </tbody>
       </table>
       <h2 class="text-lg font-bold text-fija-900 mt-4">Niveles</h2>
@@ -14895,6 +15119,10 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
         els.forEach(function (el, i) {
             var seen = el.getAttribute && el.getAttribute('data-fx');
             if (seen && (' ' + seen + ' ').indexOf(' ' + id + ' ') >= 0) return;
+            // El panel del asistente queda fuera de la capa de efectos: los
+            // trucos de scroll/escaneo/autogrow rompen el campo de escritura.
+            // Se registra la marca (para el recuento) pero no se aplica nada.
+            if (el.closest && el.closest('#chatbot-panel')) { try { mark(id, el); } catch (e) { } return; }
             try {
                 if (cls) cls.split(' ').forEach(function (c) { if (c) el.classList.add(c); });
                 var r = fn ? fn(el, i) : null;
@@ -14903,6 +15131,19 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             } catch (e) { ERR.push(id); }
         });
     }
+    /* Limpia cualquier resto de efectos dentro del panel del asistente */
+    function cleanChatFx() {
+        var panel = document.getElementById('chatbot-panel');
+        if (!panel) return;
+        var kill = ['fx-scanline', 'fx-autogrow', 'fx-voice-wave', 'fx-glow-ring', 'fx-shine', 'fx-lift'];
+        panel.querySelectorAll('*').forEach(function (el) {
+            kill.forEach(function (c) { el.classList.remove(c); });
+            if (el.id === 'chatbot-input') { el.style.height = ''; el.style.minHeight = ''; }
+        });
+    }
+    window.cleanChatFx = cleanChatFx;
+    [2600, 6200, 11200].forEach(function (t) { setTimeout(cleanChatFx, t); });
+
     function byText(txt, sel) {
         var a = qa(sel || 'button, a, span, div');
         for (var i = 0; i < a.length; i++) {
@@ -15508,10 +15749,10 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             var bar = document.createElement('div');
             bar.id = 'fx-bottom-nav';
             bar.innerHTML =
-                '<button class="on" data-go="storefront"><i class="fa-solid fa-store"></i>Tienda</button>' +
-                '<button data-go="search"><i class="fa-solid fa-magnifying-glass"></i>Buscar</button>' +
-                '<button data-go="cart"><i class="fa-solid fa-basket-shopping"></i>Cesta</button>' +
-                '<button data-go="account"><i class="fa-regular fa-user"></i>Cuenta</button>';
+                '<button class="on" data-go="storefront"><svg class="f-ic" aria-hidden="true"><use href="#i-store"/></svg>Tienda</button>' +
+                '<button data-go="search"><svg class="f-ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>' +
+                '<button data-go="cart"><svg class="f-ic" aria-hidden="true"><use href="#i-bag"/></svg>Cesta</button>' +
+                '<button data-go="account"><svg class="f-ic" aria-hidden="true"><use href="#i-user"/></svg>Cuenta</button>';
             document.body.appendChild(bar);
             bar.querySelectorAll('button').forEach(function (b) {
                 on(b, 'click', function () {
