@@ -593,11 +593,27 @@
                                 <h2 class="font-semibold">Tarjetas regalo, saldo y ruleta</h2>
                                 <span id="gift-cfg-state" class="text-[11px] px-2 py-1 rounded-full bg-fija-100 text-fija-600">activo</span>
                             </div>
-                            <p class="text-xs text-fija-500 mb-4 leading-relaxed">Los clientes pueden comprar <b>tarjetas regalo</b> (para ellos, que se suman a su saldo, o para un amigo, que se envía por correo) y usar ese <b>saldo</b> al pagar. La <b>ruleta</b> entrega premios reales: saldo, descuentos para la próxima compra y giros extra (una tirada gratis al día).</p>
+                            <p class="text-xs text-fija-500 mb-4 leading-relaxed">Los clientes pueden comprar <b>tarjetas regalo</b> (para ellos, que se suman a su saldo, o para un amigo, que se envía por correo) y usar ese <b>saldo</b> al pagar. La <b>ruleta</b> entrega premios reales: saldo, descuentos para la próxima compra y giros extra.</p>
                             <div class="grid sm:grid-cols-2 gap-3 mb-4">
                                 <label class="flex items-center gap-2 text-sm text-fija-700 border border-fija-200 rounded-lg px-3 py-2.5"><input type="checkbox" id="set-giftcards-enabled" class="rounded border-fija-300" onchange="giftState()"><span>Permitir comprar tarjetas regalo</span></label>
                                 <label class="flex items-center gap-2 text-sm text-fija-700 border border-fija-200 rounded-lg px-3 py-2.5"><input type="checkbox" id="set-roulette-enabled" class="rounded border-fija-300" onchange="giftState()"><span>Activar la ruleta de premios</span></label>
                             </div>
+                            <div class="grid sm:grid-cols-2 gap-3 mb-2 items-start">
+                                <div>
+                                    <label class="block text-xs font-medium text-fija-700 mb-1">Recuperar una tirada cada…</label>
+                                    <select id="set-roulette-cooldown" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm">
+                                        <option value="15">15 minutos</option>
+                                        <option value="30">30 minutos</option>
+                                        <option value="60">1 hora</option>
+                                        <option value="180">3 horas (recomendado)</option>
+                                        <option value="360">6 horas</option>
+                                        <option value="720">12 horas</option>
+                                        <option value="1440">1 día</option>
+                                    </select>
+                                </div>
+                                <label class="flex items-center gap-2 text-sm text-fija-700 border border-fija-200 rounded-lg px-3 py-2.5 mt-5"><input type="checkbox" id="set-roulette-sound" class="rounded border-fija-300" checked><span>Sonido del giro (ticks y premio)</span></label>
+                            </div>
+                            <p class="text-[11px] text-fija-400 mb-4 leading-relaxed">Cada cliente empieza con <b>2 tiradas</b> y recupera una cada intervalo (su nivel suma hasta 3 más, acumulables). El botón de la ruleta nunca se queda bloqueado: muestra la cuenta atrás y se reactiva solo. Con «1 día» recuperas el comportamiento clásico de una tirada diaria.</p>
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4 text-center">
                                 <div class="bg-fija-50 rounded-lg py-3"><p class="text-[11px] text-fija-500">Tarjetas emitidas</p><p class="text-lg font-bold text-fija-900" id="gift-stat-cards">—</p></div>
                                 <div class="bg-fija-50 rounded-lg py-3"><p class="text-[11px] text-fija-500">Saldo en circulación</p><p class="text-lg font-bold text-emerald-600" id="gift-stat-balance">—</p></div>
@@ -892,7 +908,7 @@ pagáis a plazos | Sí, con Sequra a partir de 30 €: 3, 6 o 12 meses sin inter
             orderEmailEnabled: true, emailjsOrderTemplate: '', orderSubject: 'Tu pedido {{pedido}} en {{tienda}}', orderMessage: '',
             deliveredEmailEnabled: true, emailjsDeliveredTemplate: '', deliveredSubject: 'Tu pedido {{pedido}} ya está entregado · valóralo', deliveredMessage: '',
             chatAiEnabled: true, chatOpenAnswers: true, chatWebSearch: true, chatAiEndpoint: '', chatAiModel: '', chatAiKey: '', chatAiPrompt: '', botFaqCustom: '', kamiEnabled: false,
-            giftCardsEnabled: true, rouletteEnabled: true };
+            giftCardsEnabled: true, rouletteEnabled: true, rouletteCooldownMin: 180, rouletteSound: true };
         const DEFAULTS = { products: DEFAULT_PRODUCTS, orders: DEFAULT_ORDERS, profiles: DEFAULT_PROFILES, coupons: DEFAULT_COUPONS, settings: DEFAULT_SETTINGS, reports: [], tickets: [] };
         // Ruta base de los JSON (carpeta data/ o raíz plana). Se rellena en el primer readDataFile.
         let _dataPathP = null;
@@ -2702,6 +2718,15 @@ Recibes este correo porque tu pedido se ha entregado con la cuenta ${escapeHtml(
             if (gcEl) gcEl.checked = state.settings.giftCardsEnabled !== false;
             const roEl = document.getElementById('set-roulette-enabled');
             if (roEl) roEl.checked = state.settings.rouletteEnabled !== false;
+            const rcEl = document.getElementById('set-roulette-cooldown');
+            if (rcEl) {
+                const v = String(Number(state.settings.rouletteCooldownMin) > 0 ? Number(state.settings.rouletteCooldownMin) : 180);
+                rcEl.value = v;
+                // Si el valor guardado no está en la lista, se añade para no perderlo
+                if (rcEl.value !== v) { const o = document.createElement('option'); o.value = v; o.textContent = v + ' minutos'; rcEl.appendChild(o); rcEl.value = v; }
+            }
+            const rsEl = document.getElementById('set-roulette-sound');
+            if (rsEl) rsEl.checked = state.settings.rouletteSound !== false;
             giftState();
             renderGiftAdmin(false);
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
@@ -2772,13 +2797,15 @@ Recibes este correo porque tu pedido se ha entregado con la cuenta ${escapeHtml(
             const kamiEnabled = !!(document.getElementById('set-kami-enabled') || {}).checked;
             const giftCardsEnabled = !!(document.getElementById('set-giftcards-enabled') || {}).checked;
             const rouletteEnabled = !!(document.getElementById('set-roulette-enabled') || {}).checked;
+            const rouletteCooldownMin = Number((document.getElementById('set-roulette-cooldown') || {}).value || 180) || 180;
+            const rouletteSound = !!(document.getElementById('set-roulette-sound') || {}).checked;
             try {
                 await mutateSettings(obj => { obj.commissionRate = commission; obj.freeShipThreshold = freeShip; obj.storeName = storeName; obj.supportEmail = supportEmail; obj.maintenance = maintenance;
                     obj.welcomeEmailEnabled = welcomeEnabled; obj.emailjsService = emailjsService; obj.emailjsTemplate = emailjsTemplate; obj.emailjsKey = emailjsKey;
                     obj.emailWebhookUrl = emailWebhookUrl; obj.welcomeSubject = welcomeSubject; obj.welcomeMessage = welcomeMessage;
                     obj.orderEmailEnabled = orderEnabled; obj.emailjsOrderTemplate = emailjsOrderTemplate; obj.orderSubject = orderSubject; obj.orderMessage = orderMessage;
                     obj.deliveredEmailEnabled = deliveredEnabled; obj.emailjsDeliveredTemplate = emailjsDeliveredTemplate; obj.deliveredSubject = deliveredSubject; obj.deliveredMessage = deliveredMessage;
-                    obj.chatAiEnabled = chatAiEnabled; obj.chatOpenAnswers = chatOpenAnswers; obj.chatWebSearch = chatWebSearch; obj.chatAiEndpoint = chatAiEndpoint; obj.chatAiModel = chatAiModel; obj.chatAiKey = chatAiKey; obj.chatAiPrompt = chatAiPrompt; obj.botFaqCustom = botFaqCustom; obj.kamiEnabled = kamiEnabled; obj.giftCardsEnabled = giftCardsEnabled; obj.rouletteEnabled = rouletteEnabled; });
+                    obj.chatAiEnabled = chatAiEnabled; obj.chatOpenAnswers = chatOpenAnswers; obj.chatWebSearch = chatWebSearch; obj.chatAiEndpoint = chatAiEndpoint; obj.chatAiModel = chatAiModel; obj.chatAiKey = chatAiKey; obj.chatAiPrompt = chatAiPrompt; obj.botFaqCustom = botFaqCustom; obj.kamiEnabled = kamiEnabled; obj.giftCardsEnabled = giftCardsEnabled; obj.rouletteEnabled = rouletteEnabled; obj.rouletteCooldownMin = rouletteCooldownMin; obj.rouletteSound = rouletteSound; });
                 await loadAll(); showToast('Ajustes guardados');
             } catch (e) { console.error(e); showToast('Error al guardar los ajustes', true); }
         };

@@ -2158,6 +2158,153 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
         ::selection { background: rgba(196, 164, 90, 0.3); color: #1a1917; }
         .f-btn, .f-pcard, .amz-card, .f-card { transition-timing-function: cubic-bezier(.16, 1, .3, 1); }
         .f-badge-gold { background: rgba(196, 164, 90, 0.16); color: #7a621f; }
+
+        /* ── 11 · Ruleta: escenario, luces del aro, confeti y tarjeta de premio ──
+           Todo es CSS puro (sin librerías): el JS solo cambia data-state y
+           lanza las partículas del premio. */
+        .rl-stage { position: relative; width: 288px; height: 288px; margin: 10px auto 0; display: grid; place-items: center; isolation: isolate; }
+        .rl-halo {
+            position: absolute; inset: -30px; border-radius: 50%; pointer-events: none; z-index: 0;
+            filter: blur(15px); opacity: .5;
+            background: conic-gradient(from 0deg,
+                rgba(201,162,39,0) 0deg, rgba(230,205,136,.75) 46deg, rgba(201,162,39,0) 104deg,
+                rgba(201,162,39,0) 236deg, rgba(230,205,136,.5) 292deg, rgba(201,162,39,0) 348deg);
+            animation: rlHalo 12s linear infinite;
+        }
+        .rl-stage[data-state="spinning"] .rl-halo { animation-duration: 1.15s; opacity: 1; }
+        @keyframes rlHalo { to { transform: rotate(360deg); } }
+
+        .rl-rim {
+            position: relative; z-index: 1; width: 260px; height: 260px; border-radius: 50%;
+            /* aro en capas: falda de marfil, bisel claro, oro y canto oscuro (efecto metal) */
+            box-shadow:
+                0 0 0 9px #241f19,
+                0 0 0 10.5px #4a3f33,
+                0 0 0 15px #c9a227,
+                0 0 0 16.5px #8a6a1f,
+                0 26px 48px -22px rgba(15,27,61,.55),
+                inset 0 0 22px rgba(0,0,0,.2);
+        }
+        .rl-bulbs { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 3; }
+        .rl-bulbs i {
+            position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+            background: #ffeab0; box-shadow: 0 0 7px 2px rgba(255,214,120,.75), 0 0 0 1px rgba(201,162,39,.35);
+            transform: rotate(calc(var(--i) * 22.5deg)) translateY(-134.5px);
+            animation: rlBulb 1.8s linear infinite; animation-delay: calc(var(--i) * -0.1125s);
+        }
+        @keyframes rlBulb { 0%, 100% { opacity: .3; } 10% { opacity: 1; } 32% { opacity: .34; } }
+        .rl-stage[data-state="spinning"] .rl-bulbs i { animation-duration: .55s; }
+
+        .rl-sep {
+            position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+            background:
+                repeating-conic-gradient(from 0deg, rgba(255,255,255,.28) 0deg .8deg, rgba(255,255,255,0) .8deg 45deg),
+                radial-gradient(circle, rgba(255,255,255,.12) 0 46%, rgba(255,255,255,0) 47%),
+                radial-gradient(circle at 50% 46%, rgba(255,255,255,.16), rgba(255,255,255,0) 58%);
+        }
+        .rl-hub {
+            position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font: 800 11px/1 'Inter', sans-serif; letter-spacing: .12em; color: #0f1b3d;
+            background: radial-gradient(circle at 50% 34%, #fffdf6, #f4ecd6 68%, #e7d9b4);
+            border: 3px solid #c9a227;
+            box-shadow: 0 7px 15px -7px rgba(0,0,0,.5), inset 0 1px 0 #fff;
+        }
+        .rl-pointer {
+            position: absolute; left: 50%; top: -9px; z-index: 6; transform: translateX(-50%);
+            transition: transform .07s ease-out; filter: drop-shadow(0 4px 5px rgba(15,27,61,.35));
+        }
+        .rl-pointer::before {
+            content: ""; display: block; width: 0; height: 0;
+            border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 21px solid #b98b2c;
+        }
+        .rl-pointer::after {
+            content: ""; position: absolute; left: 50%; top: -7px; width: 11px; height: 11px; margin-left: -5.5px;
+            border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #b98b2c;
+        }
+        .rl-pointer.is-tick { transform: translateX(-50%) rotate(-7deg); }
+
+        .rl-flash { position: absolute; inset: -12px; border-radius: 50%; border: 3px solid rgba(230,205,136,.95); opacity: 0; pointer-events: none; z-index: 4; }
+        .rl-stage.is-win .rl-flash { animation: rlFlash 1s cubic-bezier(.16,1,.3,1); }
+        .rl-stage.is-win .rl-halo { animation: rlWinHalo 1.1s ease-out; }
+        @keyframes rlWinHalo {
+            0% { opacity: .4; filter: blur(15px); }
+            40% { opacity: 1; filter: blur(20px) brightness(1.35); }
+            100% { opacity: .5; filter: blur(15px); }
+        }
+        @keyframes rlFlash { 0% { opacity: 1; transform: scale(.87); } 100% { opacity: 0; transform: scale(1.2); } }
+
+        .rl-burst { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+        .rl-p {
+            position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 2px; background: var(--c, #e6cd88);
+            opacity: 0; transform: translate(-50%, -50%);
+            animation: rlP 1.5s cubic-bezier(.15,.7,.2,1) forwards; animation-delay: var(--d, 0s);
+        }
+        @keyframes rlP {
+            0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(0deg); }
+            10% { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(.9) rotate(var(--r)); }
+        }
+
+        .rl-prize {
+            margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 9px;
+            padding: 12px 14px; border-radius: 13px; font-size: 14px; font-weight: 700; color: #0f1b3d;
+            background: linear-gradient(180deg, #fffdf6, #f7f1e1);
+            border: 1px solid rgba(201,162,39,.4);
+            box-shadow: 0 12px 26px -20px rgba(15,27,61,.55);
+            animation: rlIn .5s cubic-bezier(.16,1,.3,1) both;
+        }
+        .rl-prize.is-none { background: linear-gradient(180deg, #fbfaf8, #f2f0ea); border-color: rgba(24,24,27,.12); color: #57534e; }
+        .rl-prize svg { width: 20px; height: 20px; flex: 0 0 auto; }
+        @keyframes rlIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+        .rl-btn { position: relative; overflow: hidden; transition: filter .2s, background .25s, color .25s; }
+        .rl-btn:not(:disabled)::after {
+            content: ""; position: absolute; top: -20%; left: -45%; width: 45%; height: 140%;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+            transform: skewX(-18deg); animation: rlShine 3.6s ease-in-out infinite;
+        }
+        @keyframes rlShine { 0%, 55% { left: -45%; } 85%, 100% { left: 125%; } }
+
+        .rl-chip {
+            display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700;
+            color: #7a621f; background: rgba(201,162,39,.12); border: 1px solid rgba(201,162,39,.28);
+            border-radius: 999px; padding: 4px 10px;
+        }
+        .rl-chip svg { width: 13px; height: 13px; }
+        .rl-chip.is-full { color: #047857; background: rgba(4,120,87,.09); border-color: rgba(4,120,87,.24); }
+
+        .rl-ok { color: #047857; }
+        .rl-warn { color: #92400e; }
+        .rl-mute { color: #8a8579; }
+        .rl-fine { color: #9ca3af; }
+
+        /* Modo noche: la cabecera de las páginas dedicadas (título y migas) se
+           quedaba en azul tinta sobre fondo negro y no se leía. */
+        body.fija-night #view-page > div > .flex h1 { color: #f4f4f5 !important; }
+        body.fija-night #view-page > div > nav .text-fija-900 { color: #e6cd88 !important; }
+        /* La tarjeta de la ruleta también se adapta al modo noche. */
+        body.fija-night #view-page div:has(> #roulette-live-root) { background: #151517 !important; border-color: #2c2c31 !important; }
+        body.fija-night #roulette-live-root { color: #e4e4e7; }
+        body.fija-night .rl-ok { color: #34d399; }
+        body.fija-night .rl-warn { color: #fbbf24; }
+        body.fija-night .rl-mute { color: #a1a1aa; }
+        body.fija-night .rl-fine { color: #8f8f96; }
+        body.fija-night .rl-prize { background: linear-gradient(180deg, #1e1e22, #16161a); border-color: rgba(201,162,39,.45); color: #f4f4f5; }
+        body.fija-night .rl-prize.is-none { background: linear-gradient(180deg, #1b1b1e, #151517); border-color: #2c2c31; color: #a1a1aa; }
+        body.fija-night .rl-chip { color: #e6cd88; background: rgba(201,162,39,.14); border-color: rgba(201,162,39,.32); }
+        body.fija-night .rl-chip.is-full { color: #6ee7b7; background: rgba(4,120,87,.18); border-color: rgba(52,211,153,.3); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rl-halo, .rl-bulbs i, .rl-btn::after, .rl-p { animation: none !important; }
+        }
+        /* En móvil se escala el escenario completo: así las etiquetas, las luces y
+           el puntero siguen cuadrando y el botón no queda bajo los flotantes. */
+        @media (max-width: 480px) {
+            .rl-stage { transform: scale(.84); margin: 0 auto -34px; }
+            /* hueco para la barra inferior y los flotantes del móvil */
+            #roulette-live-root, #user-roulette-panel { padding-bottom: 84px; }
+        }
     </style>
 </head>
 <body class="antialiased flex flex-col min-h-screen">
@@ -9918,29 +10065,29 @@ Recibes este correo porque compraste en ${escapeHtml(store)} con la cuenta ${esc
         // `relief` (0–1) controla el relieve del escudo: cuanto más alto el nivel,
         // más grosor, bisel, brillo metálico, remaches y sombra proyectada.
         // `pct` = descuento real aplicado en la cesta · `mult` = multiplicador de puntos
-        // `spins` = tiradas extra de ruleta al día · `wrapFree` = embalaje regalo gratis.
+        // `spins` = tiradas extra de ruleta acumulables · `wrapFree` = embalaje regalo gratis.
         const FIJA_LEVELS = [
             { min: 0, key: 'bronce', name: 'Bronce', icon: 'fa-medal', c1: '#8a5a2b', c2: '#dfa96a', edge: '#6b4423', relief: 0.06, wings: 0,
                 pct: 0, mult: 1, spins: 0, wrapFree: false,
                 perks: ['1 punto por cada 10 € (+2 por pedido)', 'Ofertas del día y cupones abiertos'] },
             { min: 120, key: 'plata', name: 'Plata', icon: 'fa-shield-halved', c1: '#66727f', c2: '#d3dce6', edge: '#8b98a6', relief: 0.24, wings: 0,
                 pct: 2, mult: 1.1, spins: 1, wrapFree: false,
-                perks: ['-2% en todas tus compras (automático)', '+10% de puntos en cada pedido', '+1 tirada de ruleta al día'] },
+                perks: ['-2% en todas tus compras (automático)', '+10% de puntos en cada pedido', '+1 tirada de ruleta'] },
             { min: 380, key: 'oro', name: 'Oro', icon: 'fa-crown', c1: '#a97a08', c2: '#f7dd8a', edge: '#87600a', relief: 0.42, wings: 0,
                 pct: 4, mult: 1.25, spins: 1, wrapFree: false,
-                perks: ['-4% en todas tus compras (automático)', '+25% de puntos en cada pedido', '+1 tirada de ruleta al día', 'Soporte prioritario en incidencias'] },
+                perks: ['-4% en todas tus compras (automático)', '+25% de puntos en cada pedido', '+1 tirada de ruleta', 'Soporte prioritario en incidencias'] },
             { min: 900, key: 'platino', name: 'Platino', icon: 'fa-award', c1: '#2f5d8a', c2: '#bedcf3', edge: '#48779f', relief: 0.58, wings: 0,
                 pct: 6, mult: 1.4, spins: 2, wrapFree: true,
-                perks: ['-6% en todas tus compras (automático)', '+40% de puntos en cada pedido', 'Embalaje regalo gratis', '+2 tiradas de ruleta al día'] },
+                perks: ['-6% en todas tus compras (automático)', '+40% de puntos en cada pedido', 'Embalaje regalo gratis', '+2 tiradas de ruleta'] },
             { min: 1700, key: 'diamante', name: 'Diamante', icon: 'fa-gem', c1: '#12698a', c2: '#a3ecff', edge: '#0e5a73', relief: 0.72, wings: 0.62,
                 pct: 8, mult: 1.6, spins: 2, wrapFree: true,
-                perks: ['-8% en todas tus compras (automático)', '+60% de puntos en cada pedido', 'Embalaje regalo gratis', '+2 tiradas de ruleta al día', 'Atención preferente en tienda'] },
+                perks: ['-8% en todas tus compras (automático)', '+60% de puntos en cada pedido', 'Embalaje regalo gratis', '+2 tiradas de ruleta', 'Atención preferente en tienda'] },
             { min: 3000, key: 'elite', name: 'Élite', icon: 'fa-bolt', c1: '#4c1d95', c2: '#b9a4fb', edge: '#3b1573', relief: 0.86, wings: 0.84,
                 pct: 10, mult: 1.8, spins: 3, wrapFree: true,
-                perks: ['-10% en todas tus compras (automático)', '+80% de puntos en cada pedido', 'Embalaje regalo gratis', '+3 tiradas de ruleta al día', 'Acceso al outlet privado FIJA'] },
+                perks: ['-10% en todas tus compras (automático)', '+80% de puntos en cada pedido', 'Embalaje regalo gratis', '+3 tiradas de ruleta', 'Acceso al outlet privado FIJA'] },
             { min: 5000, key: 'master', name: 'Master', icon: 'fa-trophy', c1: '#0f1b3d', c2: '#e9c85a', edge: '#c9a227', relief: 1, wings: 1,
                 pct: 15, mult: 2, spins: 3, wrapFree: true,
-                perks: ['-15% en todas tus compras (automático)', 'El doble de puntos (×2) en cada pedido', 'Embalaje regalo gratis', '+3 tiradas de ruleta al día', 'Concierge FIJA y escudo Master exclusivo'] }
+                perks: ['-15% en todas tus compras (automático)', 'El doble de puntos (×2) en cada pedido', 'Embalaje regalo gratis', '+3 tiradas de ruleta', 'Concierge FIJA y escudo Master exclusivo'] }
         ];
         // Escudo SVG de cada nivel (mismo dibujo, materiales distintos).
         // El relieve crece con el nivel: grosor lateral, bisel interior, brillo
@@ -10134,7 +10281,7 @@ Recibes este correo porque compraste en ${escapeHtml(store)} con la cuenta ${esc
                         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px">
                             ${levelBenefits(lv).pct ? `<span style="font-size:10px;font-weight:800;background:rgba(233,200,90,.18);border:1px solid rgba(233,200,90,.45);color:#f6e3a1;border-radius:999px;padding:2px 8px">-${levelBenefits(lv).pct}% en tus compras</span>` : ''}
                             <span style="font-size:10px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e5e7eb;border-radius:999px;padding:2px 8px">×${levelBenefits(lv).mult} puntos</span>
-                            ${levelBenefits(lv).spins ? `<span style="font-size:10px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e5e7eb;border-radius:999px;padding:2px 8px">+${levelBenefits(lv).spins} ruleta/día</span>` : ''}
+                            ${levelBenefits(lv).spins ? `<span style="font-size:10px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e5e7eb;border-radius:999px;padding:2px 8px">+${levelBenefits(lv).spins} ruleta</span>` : ''}
                             ${levelBenefits(lv).wrapFree ? `<span style="font-size:10px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e5e7eb;border-radius:999px;padding:2px 8px">embalaje gratis</span>` : ''}
                         </div>
                     </div>
@@ -10192,45 +10339,15 @@ Recibes este correo porque compraste en ${escapeHtml(store)} con la cuenta ${esc
         };
 
         // ---------- 34. RUEDA DE LA SUERTE ----------
-        const WHEEL_PRIZES = [
-            { label: '10% dto.', type: 'pct', value: 10 }, { label: '5 € dto.', type: 'amt', value: 5 },
-            { label: '15% dto.', type: 'pct', value: 15 }, { label: 'Recogida prioritaria', type: 'ship', value: 0 },
-            { label: '20% dto.', type: 'pct', value: 20 }, { label: '2 € dto.', type: 'amt', value: 2 },
-            { label: '10% dto.', type: 'pct', value: 10 }, { label: '¡Sin premio!', type: 'none', value: 0 }
-        ];
+        // La ruleta real vive en "RULETA" (más abajo). La rueda antigua guardaba
+        // las tiradas en localStorage sin caducar, así que el botón se quedaba
+        // bloqueado para siempre; ahora estos dos alias abren la ruleta buena.
+        const WHEEL_PRIZES = [];
         window.openLuckyWheel = () => {
-            if (!state.session) { showToast('Inicia sesión para girar la rueda', true); openAuthModal(); return; }
-            const spins = Number(localStorage.getItem('fija_wheel_spins') || 0);
-            showGenericModal('Rueda de la suerte', `
-                <p class="text-sm text-gray-600 mb-4 text-center">Te regalamos un <strong>10% de descuento</strong> en tu próxima compra. Giras una vez al día.</p>
-                <div class="flex justify-center mb-4">
-                    <div class="relative w-64 h-64">
-                        <div id="wheel-disc" class="w-full h-full rounded-full border-8 border-fija-900 transition-transform" style="background:conic-gradient(#d4af37 0deg 45deg,#18181b 45deg 90deg,#d4af37 90deg 135deg,#18181b 135deg 180deg,#d4af37 180deg 225deg,#18181b 225deg 270deg,#d4af37 270deg 315deg,#18181b 315deg 360deg)"></div>
-                        <i class="fa-solid fa-location-arrow absolute -top-1 left-1/2 -translate-x-1/2 text-2xl text-red-600"></i>
-                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none"><div class="text-center text-white text-[10px] font-bold leading-tight">${WHEEL_PRIZES.map(p => `<span class="absolute">${p.label}</span>`).join('')}</div></div>
-                    </div>
-                </div>
-                <button type="button" id="spin-btn" onclick="spinWheel()" class="w-full bg-fija-gold hover:bg-yellow-600 text-fija-900 font-semibold py-3 rounded-lg transition-colors" ${spins >= 1 ? 'disabled opacity-50' : ''}>
-                    ${spins >= 1 ? 'Ya has girado hoy · vuelve mañana' : '¡Girar la rueda!'}</button>`);
+            try { localStorage.removeItem('fija_wheel_spins'); } catch (e) {}
+            window.openRoulette();
         };
-        window.spinWheel = () => {
-            if (Number(localStorage.getItem('fija_wheel_spins') || 0) >= 1) { showToast('Ya has girado hoy', true); return; }
-            const disc = document.getElementById('wheel-disc'); if (!disc) return;
-            const idx = Math.floor(Math.random() * WHEEL_PRIZES.length);
-            const btn = document.getElementById('spin-btn'); if (btn) btn.disabled = true;
-            disc.style.transform = 'rotate(' + (1440 + idx * 45) + 'deg)';
-            setTimeout(() => {
-                localStorage.setItem('fija_wheel_spins', String(Number(localStorage.getItem('fija_wheel_spins') || 0) + 1));
-                const pr = WHEEL_PRIZES[idx];
-                const code = pr.type === 'pct' ? 'FIJA' + pr.value : pr.type === 'amt' ? 'FIJA' + pr.value : 'RECOGIDA';
-                showGenericModal('¡Ha Girado la Rueda!', `<div class="text-center">
-                    <i class="fa-solid fa-trophy text-fija-gold text-5xl mb-4 block"></i>
-                    <p class="text-2xl font-black text-fija-900 mb-2">${pr.label}</p>
-                    ${pr.type !== 'none' ? `<p class="text-sm text-gray-600 mb-4">Usa este código en tu cesta: <strong class="font-mono">FIJA${pr.value}</strong></p>
-                        <button type="button" onclick="copyPromo('FIJA${pr.value}'); closeModal('generic-modal')" class="bg-fija-900 text-white text-sm px-5 py-2.5 rounded-lg font-medium">Copiar y cerrar</button>`
-                        : `<p class="text-sm text-gray-500 mb-4">¡Mejor luck la próxima! Vuelve mañana.</p><button type="button" onclick="closeModal('generic-modal')" class="bg-fija-900 text-white text-sm px-5 py-2.5 rounded-lg font-medium">Cerrar</button>`}</div>`);
-            }, 3200);
-        };
+        window.spinWheel = () => { window.rouletteSpin(); };
 
         // ---------- 35. HISTORIAL DE PRECIOS ----------
         function priceSeries(p) {
@@ -11414,7 +11531,7 @@ const FIJA_THEMES = {
             if (s.favorites >= 5) b.push({ i: 'fa-heart', l: 'Explorador' });
             if (s.alerts >= 3) b.push({ i: 'fa-bell', l: 'Hunter de precios' });
             if (s.lists >= 2) b.push({ i: 'fa-list-check', l: 'Organizador' });
-            if (localStorage.getItem('fija_wheel_spins')) b.push({ i: 'fa-dice', l: 'Girador de la suerte' });
+            if (Number(((state.profile || {}).roulette || {}).last || 0) > 0) b.push({ i: 'fa-dice', l: 'Girador de la suerte' });
             if (mine.some(o => o.status === 'collected')) b.push({ i: 'fa-qrcode', l: 'Recogedor' });
             return b;
         }
@@ -12389,7 +12506,7 @@ const FIJA_THEMES = {
                         <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">
                             ${b.pct ? `<span style="font-size:10px;font-weight:800;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:999px;padding:2px 7px">-${b.pct}% dto.</span>` : ''}
                             <span style="font-size:10px;font-weight:800;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:999px;padding:2px 7px">×${b.mult} puntos</span>
-                            ${b.spins ? `<span style="font-size:10px;font-weight:800;background:#f5f3ff;border:1px solid #ddd6fe;color:#6d28d9;border-radius:999px;padding:2px 7px">+${b.spins} ruleta/día</span>` : ''}
+                            ${b.spins ? `<span style="font-size:10px;font-weight:800;background:#f5f3ff;border:1px solid #ddd6fe;color:#6d28d9;border-radius:999px;padding:2px 7px">+${b.spins} ruleta</span>` : ''}
                             ${b.wrapFree ? `<span style="font-size:10px;font-weight:800;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:999px;padding:2px 7px">embalaje gratis</span>` : ''}
                         </div>
                         <ul style="margin:8px 0 0;padding-left:16px;font-size:11.5px;color:#4b5563;line-height:1.6">
@@ -13843,7 +13960,7 @@ window.__LOTE6_INFRA_OK = true;
 Object.assign(LISTING_DEFS, {"deals":{"key":"deals","title":"Ofertas","subtitle":"Explora todas las ofertas activas","icon":"fa-tags","kind":"deal","min":5},"todaysDeals":{"key":"todaysDeals","title":"Ofertas del día","subtitle":"Las mejores bajadas de hoy","icon":"fa-bolt","kind":"deal","min":10},"lightning":{"key":"lightning","title":"Ofertas relámpago","subtitle":"Descuentos por tiempo limitado","icon":"fa-bolt-lightning","kind":"lightning"},"outlet":{"key":"outlet","title":"Outlet","subtitle":"Liquidación de stock","icon":"fa-arrow-down","kind":"outlet","min":40},"clearance":{"key":"clearance","title":"Liquidación","subtitle":"Últimas unidades con gran descuento","icon":"fa-percent","kind":"deal","min":35},"newArrivals":{"key":"newArrivals","title":"Novedades","subtitle":"Lo último en la tienda","icon":"fa-wand-magic-sparkles","kind":"new"},"bestsellers":{"key":"bestsellers","title":"Más vendidos","subtitle":"Los favoritos de los compradores","icon":"fa-fire","kind":"bestseller","sort":"bestseller"},"topRated":{"key":"topRated","title":"Mejor valorados","subtitle":"Productos con mejores reseñas","icon":"fa-star","kind":"rated","sort":"rating"},"trending":{"key":"trending","title":"Tendencias","subtitle":"Lo que está de moda ahora","icon":"fa-chart-line","kind":"trending"},"priceDrops":{"key":"priceDrops","title":"Bajadas de precio","subtitle":"Productos que acaban de bajar","icon":"fa-arrow-trend-down","kind":"priceDrop"},"giftIdeas":{"key":"giftIdeas","title":"Ideas de regalo","subtitle":"Para todas las ocasiones","icon":"fa-gift","kind":"gift"},"under10":{"key":"under10","title":"Menos de 10 €","subtitle":"Mini precio, gran utilidad","icon":"fa-coins","kind":"under","max":10},"under25":{"key":"under25","title":"Menos de 25 €","subtitle":"Buenas compras por poco","icon":"fa-coins","kind":"under","max":25},"under50":{"key":"under50","title":"Menos de 50 €","subtitle":"Calidad accesible","icon":"fa-coins","kind":"under","max":50},"under100":{"key":"under100","title":"Menos de 100 €","subtitle":"Lo esencial al mejor precio","icon":"fa-coins","kind":"under","max":100},"premium":{"key":"premium","title":"Selección Premium","subtitle":"Lo mejor de FIJA","icon":"fa-gem","kind":"rated","sort":"rating"},"budget":{"key":"budget","title":"Compras inteligentes","subtitle":"Ahorra sin perder calidad","icon":"fa-piggy-bank","kind":"under","max":30},"allProducts":{"key":"allProducts","title":"Todos los productos","subtitle":"Catálogo completo","icon":"fa-border-all","kind":"all"},"soldByFija":{"key":"soldByFija","title":"Vendido por FIJA","subtitle":"Productos propios verificados","icon":"fa-shield","kind":"verified"},"collections":{"key":"collections","title":"Colecciones","subtitle":"Curaduría FIJA","icon":"fa-layer-group","kind":"all"},"lookbook":{"key":"lookbook","title":"Lookbook","subtitle":"Inspiración de compra","icon":"fa-book-open","kind":"all"},"byRoom":{"key":"byRoom","title":"Por estancia","subtitle":"Hogar por ambientes","icon":"fa-couch","kind":"all"},"byStyle":{"key":"byStyle","title":"Por estilo","subtitle":"Encuentra tu estética","icon":"fa-palette","kind":"all"},"byOccasion":{"key":"byOccasion","title":"Por ocasión","subtitle":"Para cada momento","icon":"fa-calendar-day","kind":"all"},"topBrands":{"key":"topBrands","title":"Marcas destacadas","subtitle":"Las preferidas","icon":"fa-certificate","kind":"all"},"customerReviews":{"key":"customerReviews","title":"Reseñas de clientes","subtitle":"Opiniones reales","icon":"fa-comments","kind":"rated","sort":"rating"},"dealsCalendar":{"key":"dealsCalendar","title":"Calendario de ofertas","subtitle":"No te pierdas ninguna","icon":"fa-calendar","kind":"deal","min":5},"blackFriday":{"key":"blackFriday","title":"Black Friday","subtitle":"La semana de las mejores ofertas","icon":"fa-tag","kind":"deal","min":20},"cyberMonday":{"key":"cyberMonday","title":"Ciber Lunes","subtitle":"Tecnología en oferta","icon":"fa-laptop","kind":"deal","min":15},"fijaDay":{"key":"fijaDay","title":"FIJA Day","subtitle":"Nuestro evento exclusivo","icon":"fa-calendar-check","kind":"deal","min":20},"backToSchool":{"key":"backToSchool","title":"Vuelta al cole","subtitle":"Todo para el nuevo curso","icon":"fa-school","kind":"all"},"summerSale":{"key":"summerSale","title":"Rebajas de verano","subtitle":"Sol y descuentos","icon":"fa-sun","kind":"deal","min":15},"winterSale":{"key":"winterSale","title":"Rebajas de invierno","subtitle":"Abrígate con ofertas","icon":"fa-snowflake","kind":"deal","min":15},"flashSale":{"key":"flashSale","title":"Venta flash","subtitle":"Horas de descuento extremo","icon":"fa-bolt","kind":"lightning"},"weekendDeal":{"key":"weekendDeal","title":"Oferta de fin de semana","subtitle":"Relájate y ahorra","icon":"fa-mug-hot","kind":"deal","min":10},"dailyPick":{"key":"dailyPick","title":"Selección del día","subtitle":"Nuestra recomendación diaria","icon":"fa-check","kind":"rated","sort":"rating"},"editorPicks":{"key":"editorPicks","title":"Elección del editor","subtitle":"Lo que nos gusta","icon":"fa-pen-nib","kind":"rated","sort":"rating"},"customerFavorites":{"key":"customerFavorites","title":"Favoritos de clientes","subtitle":"Los más amados","icon":"fa-heart","kind":"bestseller","sort":"bestseller"},"newReleases":{"key":"newReleases","title":"Estrenos","subtitle":"Recién llegados","icon":"fa-drum","kind":"new"},"preOrders":{"key":"preOrders","title":"Reservas","subtitle":"Reserva antes de salir","icon":"fa-hourglass-half","kind":"new"},"fijaPlus":{"key":"fijaPlus","title":"FIJA+","subtitle":"Ventajas para miembros","icon":"fa-crown","kind":"all"},"business":{"key":"business","title":"FIJA Business","subtitle":"Compras para empresas","icon":"fa-building","kind":"all"},"registry":{"key":"registry","title":"Listas de regalo","subtitle":"Crea tu lista","icon":"fa-clipboard-list","kind":"all"},"pickupInfo":{"key":"pickupInfo","title":"Puntos de recogida","subtitle":"Dónde recoger","icon":"fa-location-dot","kind":"all"},"accessibilityHub":{"key":"accessibilityHub","title":"Accesibilidad","subtitle":"Opciones para todos","icon":"fa-universal-access","kind":"all"},"Electrónica":{"key":"Electrónica","title":"Electrónica","subtitle":"Comprar en Electrónica","icon":"fa-shapes","kind":"category"},"Moda":{"key":"Moda","title":"Moda","subtitle":"Comprar en Moda","icon":"fa-shapes","kind":"category"},"Deportes":{"key":"Deportes","title":"Deportes","subtitle":"Comprar en Deportes","icon":"fa-shapes","kind":"category"},"Hogar":{"key":"Hogar","title":"Hogar","subtitle":"Comprar en Hogar","icon":"fa-shapes","kind":"category"},"Belleza":{"key":"Belleza","title":"Belleza","subtitle":"Comprar en Belleza","icon":"fa-shapes","kind":"category"},"Juguetes":{"key":"Juguetes","title":"Juguetes","subtitle":"Comprar en Juguetes","icon":"fa-shapes","kind":"category"},"Libros":{"key":"Libros","title":"Libros","subtitle":"Comprar en Libros","icon":"fa-shapes","kind":"category"},"Cocina":{"key":"Cocina","title":"Cocina","subtitle":"Comprar en Cocina","icon":"fa-shapes","kind":"category"},"Jardín":{"key":"Jardín","title":"Jardín","subtitle":"Comprar en Jardín","icon":"fa-shapes","kind":"category"},"Bebés":{"key":"Bebés","title":"Bebés","subtitle":"Comprar en Bebés","icon":"fa-shapes","kind":"category"},"Automóvil":{"key":"Automóvil","title":"Automóvil","subtitle":"Comprar en Automóvil","icon":"fa-shapes","kind":"category"},"Mascotas":{"key":"Mascotas","title":"Mascotas","subtitle":"Comprar en Mascotas","icon":"fa-shapes","kind":"category"},"Salud":{"key":"Salud","title":"Salud","subtitle":"Comprar en Salud","icon":"fa-shapes","kind":"category"},"Oficina":{"key":"Oficina","title":"Oficina","subtitle":"Comprar en Oficina","icon":"fa-shapes","kind":"category"},"FIJABrand":{"key":"FIJA","title":"FIJA","subtitle":"Productos de FIJA","icon":"fa-certificate","kind":"brand"},"NovaTechBrand":{"key":"NovaTech","title":"NovaTech","subtitle":"Productos de NovaTech","icon":"fa-certificate","kind":"brand"},"CasaLuzBrand":{"key":"CasaLuz","title":"CasaLuz","subtitle":"Productos de CasaLuz","icon":"fa-certificate","kind":"brand"},"SportProBrand":{"key":"SportPro","title":"SportPro","subtitle":"Productos de SportPro","icon":"fa-certificate","kind":"brand"},"BioVidaBrand":{"key":"BioVida","title":"BioVida","subtitle":"Productos de BioVida","icon":"fa-certificate","kind":"brand"}});
 Object.assign(INFO_PAGES, {"helpCenter":{"title":"Centro de ayuda","html":"<p>Encuentra respuestas rápidas sobre pedidos, recogida y pagos.</p><p>Usa la búsqueda para localizar el tema exacto.</p>"},"trackOrder":{"title":"Seguir mi pedido","html":"<p>Consulta el estado de tus pedidos en Mi Cuenta.</p><p>Recibirás un código QR de recogida al confirmar.</p>"},"returnsPolicy":{"title":"Política de devoluciones","html":"<p>Tienes 30 días para devolver productos en buen estado.</p><p>El reembolso se procesa al verificar la recogida.</p>"},"refundTimes":{"title":"Tiempos de reembolso","html":"<p>El reembolso se emite en 24-48h tras la devolución.</p><p>Depende de tu método de pago.</p>"},"replaceItem":{"title":"Sustitución de artículo","html":"<p>Si llega defectuoso, solicita sustitución desde el pedido.</p>"},"contactUs":{"title":"Contacto","html":"<p>Escribe a jchenw02@gmail.com o usa el chat en vivo.</p>"},"faq":{"title":"Preguntas frecuentes","html":"<p>¿Cómo recogo? En el punto del vendedor con tu QR.</p><p>¿Envían a casa? No, FIJA es solo Click & Collect.</p>"},"safety":{"title":"Seguridad","html":"<p>Tus pagos están cifrados y protegidos.</p>"},"reportAbuse":{"title":"Reportar abuso","html":"<p>Denuncia productos o conductas inadecuadas.</p>"},"privacy":{"title":"Privacidad","html":"<p>Tus datos se usan solo para tu compra y recogida.</p>"},"cookies":{"title":"Cookies","html":"<p>Usamos cookies para mejorar tu experiencia.</p>"},"terms":{"title":"Términos y condiciones","html":"<p>Lee las condiciones de uso del marketplace.</p>"},"accessibility":{"title":"Accesibilidad","html":"<p>Modo contraste, texto grande y navegación por teclado.</p>"},"sitemap":{"title":"Mapa del sitio","html":"<p>Explora todas las secciones de FIJA.</p>"},"careers":{"title":"Empleo","html":"<p>Únete al equipo FIJA.</p>"},"aboutUs":{"title":"Sobre FIJA","html":"<p>Marketplace de recogida en tienda, con identidad propia.</p>"},"press":{"title":"Prensa","html":"<p>Notas de prensa y medios.</p>"},"sustainability":{"title":"Sostenibilidad","html":"<p>Recogida local para reducir envíos.</p>"},"communityGuidelines":{"title":"Normas de la comunidad","html":"<p>Respeta a compradores y vendedores.</p>"},"giftCards":{"title":"Tarjetas regalo","html":"<p>Regala saldo FIJA a quien quieras.</p>"},"corporate":{"title":"FIJA para empresas","html":"<p>Programa de compras corporativas.</p>"},"affiliates":{"title":"Afiliados","html":"<p>Gana comisiones recomendando FIJA.</p>"},"partners":{"title":"Socios","html":"<p>Colaboraciones y puntos de recogida.</p>"},"developers":{"title":"Desarrolladores","html":"<p>API y documentación técnica.</p>"},"apiDocs":{"title":"Documentación API","html":"<p>Integra tu catálogo grande con FIJA.</p>"},"status":{"title":"Estado del servicio","html":"<p>Sin incidencias conocidas.</p>"},"serviceStatus":{"title":"Estado de servicios","html":"<p>Monitorización en tiempo real.</p>"},"supportHistory":{"title":"Historial de soporte","html":"<p>Revisa tus solicitudes anteriores.</p>"},"escalation":{"title":"Escalar caso","html":"<p>Sube tu incidencia a un agente senior.</p>"},"ticketForm":{"title":"Abrir incidencia","html":"<p>Cuéntanos tu problema y te ayudamos.</p>"},"liveHelp":{"title":"Ayuda en vivo","html":"<p>Chat con un agente ahora mismo.</p>"},"quickHelp":{"title":"Ayuda rápida","html":"<p>Respuestas en menos de un minuto.</p>"},"clickCollect":{"title":"Click & Collect","html":"<p>Compra online y recoge en el punto del vendedor.</p>"},"pickupPoints":{"title":"Puntos de recogida","html":"<p>Verifica la dirección antes de pagar.</p>"},"qrCodeHelp":{"title":"Ayuda con el QR","html":"<p>El código se escanea en el punto de recogida.</p>"},"paymentMethods":{"title":"Métodos de pago","html":"<p>Tarjeta, Bizum y pago en el punto.</p>"},"installments":{"title":"Pago fraccionado","html":"<p>Próximamente para compras grandes.</p><p>Dividirás el pago en cuotas sin intereses.</p>"},"wallet":{"title":"Monedero FIJA","html":"<p>Saldo disponible para futuras compras.</p>"},"giftWrap":{"title":"Envuelto de regalo","html":"<p>Opción de envoltorio disponible en el carrito.</p>"},"giftMessage":{"title":"Mensaje de regalo","html":"<p>Añade una nota personalizada.</p>"},"orderChanges":{"title":"Cambiar pedido","html":"<p>Modifica antes de la recogida.</p>"},"cancelOrder":{"title":"Cancelar pedido","html":"<p>Cancela desde Mi Cuenta.</p>"},"modifyAddress":{"title":"Cambiar datos","html":"<p>Actualiza tu perfil en cualquier momento.</p>"},"notifications":{"title":"Notificaciones","html":"<p>Alertas de precio, stock y pedidos.</p>"},"priceAlerts":{"title":"Alertas de precio","html":"<p>Te avisamos cuando baje.</p>"},"stockAlerts":{"title":"Alertas de stock","html":"<p>Te avisamos si vuelve a haber.</p>"},"availability":{"title":"Disponibilidad","html":"<p>Consulta unidades en tiempo real.</p>"},"preorder":{"title":"Reservas","html":"<p>Reserva productos antes de salir.</p>"},"accountSecurity":{"title":"Seguridad de cuenta","html":"<p>Protege tu acceso con una contraseña fuerte.</p>"},"passwordHelp":{"title":"Recuperar contraseña","html":"<p>Usa \"olvidé mi contraseña\" en el acceso.</p>"},"twoFactor":{"title":"Verificación en dos pasos","html":"<p>Capa extra de seguridad.</p>"},"loginHelp":{"title":"Ayuda de acceso","html":"<p>Problemas para entrar resueltos aquí.</p>"},"profileEdit":{"title":"Editar perfil","html":"<p>Cambia foto y nombre de usuario.</p>"},"dataExport":{"title":"Exportar mis datos","html":"<p>Descarga tus datos en JSON.</p>"},"deleteAccount":{"title":"Eliminar cuenta","html":"<p>Borra tu cuenta y datos asociados.</p>"},"closure":{"title":"Cierre de cuenta","html":"<p>Proceso de baja definitiva.</p>"},"sessions":{"title":"Sesiones","html":"<p>Dispositivos con tu sesión activa.</p>"},"devices":{"title":"Dispositivos","html":"<p>Gestiona dónde has iniciado sesión.</p>"},"sellOnFija":{"title":"Vende en FIJA","html":"<p>Regístrate como vendedor con tu CIF/IVA.</p>"},"sellerFees":{"title":"Comisiones","html":"<p>La comisión de venta es del 4,7%.</p>"},"sellerVerification":{"title":"Verificación de vendedor","html":"<p>Validamos CIF e identidad.</p>"},"sellerDashboard":{"title":"Panel de vendedor","html":"<p>Gestiona tu catálogo y ventas.</p>"},"sellerPayouts":{"title":"Pagos al vendedor","html":"<p>Ingresos netos tras comisión.</p>"},"sellerPerformance":{"title":"Rendimiento","html":"<p>Métricas de tu tienda.</p>"},"sellerPolicy":{"title":"Política de vendedores","html":"<p>Normas de calidad y cumplimiento.</p>"},"prohibitedItems":{"title":"Artículos prohibidos","html":"<p>Lista de productos no permitidos.</p>"},"categoryApproval":{"title":"Aprobación de categoría","html":"<p>Algunas categorías requieren validación.</p>"},"brandRegistry":{"title":"Registro de marca","html":"<p>Protege tu marca en FIJA.</p>"},"ads":{"title":"Publicidad","html":"<p>Destaca tus productos.</p>"},"promotions":{"title":"Promociones","html":"<p>Crea campañas en el marketplace.</p>"},"couponsSeller":{"title":"Cupones de vendedor","html":"<p>Genera cupones promocionales.</p>"},"reportsSeller":{"title":"Informes","html":"<p>Ventas, conversión y devoluciones.</p>"},"apiSeller":{"title":"API de vendedor","html":"<p>Para catálogos grandes.</p>"},"integrationsSeller":{"title":"Integraciones","html":"<p>Conecta tu ERP.</p>"},"taxesSeller":{"title":"Impuestos","html":"<p>IVA y facturación.</p>"},"invoicesSeller":{"title":"Facturas","html":"<p>Descarga tus facturas.</p>"},"disputesSeller":{"title":"Disputas","html":"<p>Centro de conflictos.</p>"},"reviewsSeller":{"title":"Reseñas","html":"<p>Gestiona opiniones de clientes.</p>"},"messagesSeller":{"title":"Mensajes","html":"<p>Buzón de consultas.</p>"},"trainingSeller":{"title":"Formación","html":"<p>Aprende a vender mejor.</p>"},"goalsSeller":{"title":"Objetivos","html":"<p>Define metas de venta.</p>"},"calendarSeller":{"title":"Calendario","html":"<p>Disponibilidad de recogida.</p>"},"bulkSeller":{"title":"Edición masiva","html":"<p>Sube productos por hoja.</p>"},"exportSeller":{"title":"Exportar","html":"<p>CSV o JSON de tus datos.</p>"},"seoSeller":{"title":"SEO","html":"<p>Optimiza tus fichas.</p>"},"shippingSeller":{"title":"Recogida","html":"<p>FIJA es Click & Collect.</p>"},"discountsSeller":{"title":"Descuentos","html":"<p>Ofertas sobre tus productos.</p>"},"qualitySeller":{"title":"Calidad","html":"<p>Panel de cumplimiento.</p>"},"logisticsSeller":{"title":"Logística","html":"<p>Preparación de recogida.</p>"},"labelsSeller":{"title":"Etiquetas","html":"<p>Genera QR de recogida.</p>"},"returnsSeller":{"title":"Devoluciones","html":"<p>Gestiona devoluciones.</p>"},"refundsSeller":{"title":"Reembolsos","html":"<p>Notas de crédito.</p>"},"questionsSeller":{"title":"Preguntas","html":"<p>Responde a compradores.</p>"},"campaignsSeller":{"title":"Campañas","html":"<p>Lanza promociones.</p>"},"audienceSeller":{"title":"Audiencia","html":"<p>Conoce a tus compradores.</p>"},"insightsSeller":{"title":"Análisis","html":"<p>Tendencias de tu categoría.</p>"},"communitySeller":{"title":"Comunidad","html":"<p>Vendedores FIJA.</p>"},"liveSeller":{"title":"Venta en directo","html":"<p>Emite desde tu tienda.</p>"},"widgetsSeller":{"title":"Widgets","html":"<p>Inserta tus productos en tu web.</p>"},"toolsSeller":{"title":"Herramientas","html":"<p>Utilidades avanzadas.</p>"},"badgesSeller":{"title":"Insignias","html":"<p>Reconocimientos de tienda.</p>"},"rankSeller":{"title":"Ranking","html":"<p>Tu posición como vendedor.</p>"},"teamSeller":{"title":"Equipo","html":"<p>Invita colaboradores.</p>"},"feedbackSeller":{"title":"Feedback","html":"<p>Soporte prioritario.</p>"},"electronicsHelp":{"title":"Ayuda Electrónica","html":"<p>Garantía y devolución de electrónica.</p>"},"fashionHelp":{"title":"Ayuda Moda","html":"<p>Tallas y cambios de ropa.</p>"},"homeHelp":{"title":"Ayuda Hogar","html":"<p>Cuidado de productos del hogar.</p>"},"sportsHelp":{"title":"Ayuda Deportes","html":"<p>Uso y mantenimiento deportivo.</p>"},"groceriesHelp":{"title":"Ayuda Alimentación","html":"<p>Conservación de alimentos.</p>"},"toysHelp":{"title":"Ayuda Juguetes","html":"<p>Seguridad infantil.</p>"},"booksHelp":{"title":"Ayuda Libros","html":"<p>Devolución de libros.</p>"},"beautyHelp":{"title":"Ayuda Belleza","html":"<p>Cosmética y caducidad.</p>"},"autoHelp":{"title":"Ayuda Automóvil","html":"<p>Accesorios de coche.</p>"},"gardenHelp":{"title":"Ayuda Jardín","html":"<p>Cuidado de plantas.</p>"},"babyHelp":{"title":"Ayuda Bebés","html":"<p>Productos para el bebé.</p>"},"petsHelp":{"title":"Ayuda Mascotas","html":"<p>Alimentación y cuidado.</p>"},"pricePolicy":{"title":"Política de precios","html":"<p>Precios justos y transparentes.</p>"},"authenticity":{"title":"Autenticidad","html":"<p>Productos verificados.</p>"},"warranty":{"title":"Garantía","html":"<p>Garantía legal de 2 años.</p>"},"dataRequest":{"title":"Solicitud de datos","html":"<p>Accede a tus datos personales.</p>"},"imprint":{"title":"Aviso legal","html":"<p>Datos del titular.</p>"},"legal":{"title":"Aviso legal","html":"<p>Información legal de FIJA.</p>"},"taxInfo":{"title":"Información fiscal","html":"<p>IVA aplicable.</p>"},"invoicing":{"title":"Facturación","html":"<p>Solicita tu factura.</p>"},"complaints":{"title":"Reclamaciones","html":"<p>Presenta una reclamación.</p>"},"paymentSecurity":{"title":"Seguridad de pago","html":"<p>Cifrado de extremo a extremo.</p>"}});
 Object.assign(SHELLER_PAGES, {"overview":{"title":"Resumen","subtitle":"Tu tienda en un vistazo","section":"overview","icon":"fa-gauge-high"},"products":{"title":"Mis productos","subtitle":"Gestiona tu catálogo","section":"products","icon":"fa-box"},"inventory":{"title":"Inventario","subtitle":"Unidades y disponibilidad","section":"inventory","icon":"fa-warehouse"},"addProduct":{"title":"Añadir producto","subtitle":"Publica un nuevo artículo","section":"products","icon":"fa-plus"},"editProduct":{"title":"Editar producto","subtitle":"Modifica fichas existentes","section":"products","icon":"fa-pen"},"bulkEdit":{"title":"Edición masiva","subtitle":"Actualiza varios a la vez","section":"bulk","icon":"fa-table"},"orders":{"title":"Pedidos","subtitle":"Gestiona tus ventas","section":"orders","icon":"fa-receipt"},"orderManager":{"title":"Gestor de pedidos","subtitle":"Estado y recogidas","section":"orders","icon":"fa-list-check"},"payouts":{"title":"Pagos","subtitle":"Ingresos y comisiones","section":"payouts","icon":"fa-sack-dollar"},"payoutHistory":{"title":"Historial de pagos","subtitle":"Movimientos de cuenta","section":"payouts","icon":"fa-clock-rotate-left"},"taxes":{"title":"Impuestos","subtitle":"IVA y fiscalidad","section":"taxes","icon":"fa-file-invoice-dollar"},"invoices":{"title":"Facturas","subtitle":"Descarga tus facturas","section":"invoices","icon":"fa-file-invoice"},"performance":{"title":"Rendimiento","subtitle":"Tus productos top","section":"performance","icon":"fa-chart-line"},"analytics":{"title":"Analíticas","subtitle":"Métricas en tiempo real","section":"analytics","icon":"fa-chart-pie"},"insights":{"title":"Análisis","subtitle":"Tendencias de categoría","section":"insights","icon":"fa-lightbulb"},"reviews":{"title":"Reseñas","subtitle":"Opiniones de clientes","section":"reviews","icon":"fa-star"},"questions":{"title":"Preguntas","subtitle":"Consultas de compradores","section":"questions","icon":"fa-circle-question"},"messages":{"title":"Mensajes","subtitle":"Buzón de clientes","section":"messages","icon":"fa-envelope"},"feedback":{"title":"Feedback","subtitle":"Soporte prioritario","section":"feedback","icon":"fa-comment-dots"},"settings":{"title":"Ajustes","subtitle":"Configuración de tienda","section":"settings","icon":"fa-gear"},"profileSeller":{"title":"Perfil de tienda","subtitle":"Datos públicos","section":"settings","icon":"fa-store"},"documents":{"title":"Documentos","subtitle":"CIF e identificación","section":"documents","icon":"fa-folder-open"},"seo":{"title":"SEO","subtitle":"Visibilidad en búsquedas","section":"seo","icon":"fa-magnifying-glass"},"shipping":{"title":"Recogida","subtitle":"Puntos y horarios","section":"shipping","icon":"fa-location-dot"},"discounts":{"title":"Descuentos","subtitle":"Ofertas sobre tus productos","section":"discounts","icon":"fa-percent"},"coupons":{"title":"Cupones","subtitle":"Promociones propias","section":"coupons","icon":"fa-ticket"},"promotions":{"title":"Promociones","subtitle":"Destaca en el marketplace","section":"promotions","icon":"fa-bullhorn"},"campaigns":{"title":"Campañas","subtitle":"Lanza acciones","section":"campaigns","icon":"fa-megaphone"},"audience":{"title":"Audiencia","subtitle":"Conoce a tus compradores","section":"audience","icon":"fa-users"},"training":{"title":"Formación","subtitle":"Aprende a vender","section":"training","icon":"fa-graduation-cap"},"goals":{"title":"Objetivos","subtitle":"Metas de venta","section":"goals","icon":"fa-bullseye"},"calendar":{"title":"Calendario","subtitle":"Disponibilidad","section":"calendar","icon":"fa-calendar-days"},"team":{"title":"Equipo","subtitle":"Colaboradores","section":"team","icon":"fa-people-group"},"bulk":{"title":"Masivo","subtitle":"Importación por hoja","section":"bulk","icon":"fa-file-csv"},"export":{"title":"Exportar","subtitle":"CSV o JSON","section":"export","icon":"fa-download"},"reports":{"title":"Informes","subtitle":"Ventas y devoluciones","section":"reports","icon":"fa-chart-bar"},"api":{"title":"API","subtitle":"Integración técnica","section":"api","icon":"fa-code"},"integrations":{"title":"Integraciones","subtitle":"Conecta tu ERP","section":"integrations","icon":"fa-plug"},"widgets":{"title":"Widgets","subtitle":"Inserta en tu web","section":"widgets","icon":"fa-puzzle-piece"},"quality":{"title":"Calidad","subtitle":"Cumplimiento","section":"quality","icon":"fa-circle-check"},"logistics":{"title":"Logística","subtitle":"Preparación","section":"logistics","icon":"fa-truck-ramp-box"},"labels":{"title":"Etiquetas","subtitle":"QR de recogida","section":"labels","icon":"fa-qrcode"},"returns":{"title":"Devoluciones","subtitle":"Gestiona incidencias","section":"returns","icon":"fa-rotate-left"},"refunds":{"title":"Reembolsos","subtitle":"Notas de crédito","section":"refunds","icon":"fa-money-bill-transfer"},"disputes":{"title":"Disputas","subtitle":"Centro de conflictos","section":"disputes","icon":"fa-scale-balanced"},"badges":{"title":"Insignias","subtitle":"Reconocimientos","section":"badges","icon":"fa-medal"},"rank":{"title":"Ranking","subtitle":"Tu posición","section":"rank","icon":"fa-ranking-star"},"tools":{"title":"Herramientas","subtitle":"Utilidades avanzadas","section":"tools","icon":"fa-screwdriver-wrench"},"community":{"title":"Comunidad","subtitle":"Otros vendedores","section":"community","icon":"fa-people-arrows"},"live":{"title":"Venta en directo","subtitle":"Emite tu tienda","section":"live","icon":"fa-video"},"refundsS":{"title":"Reembolsos 2","subtitle":"Gestión ampliada","section":"refunds","icon":"fa-hand-holding-dollar"},"questionsS":{"title":"Preguntas 2","subtitle":"Consultas avanzadas","section":"questions","icon":"fa-comments-question"},"promotionsS":{"title":"Promociones 2","subtitle":"Campañas ampliadas","section":"promotions","icon":"fa-tags"},"analyticsS":{"title":"Analíticas 2","subtitle":"Panel extendido","section":"analytics","icon":"fa-diagram-project"},"feedbackS":{"title":"Feedback 2","subtitle":"Mejora continua","section":"feedback","icon":"fa-face-smile"},"categoryElectronics":{"title":"Vender Electrónica","subtitle":"Catálogo de electrónica","section":"products","icon":"fa-plug"},"categoryModa":{"title":"Vender Moda","subtitle":"Catálogo de moda","section":"products","icon":"fa-shirt"},"categoryDeportes":{"title":"Vender Deportes","subtitle":"Catálogo de deporte","section":"products","icon":"fa-dumbbell"},"categoryHogar":{"title":"Vender Hogar","subtitle":"Catálogo de hogar","section":"products","icon":"fa-house-chimney"},"categoryBelleza":{"title":"Vender Belleza","subtitle":"Catálogo de belleza","section":"products","icon":"fa-spa"},"categoryJuguetes":{"title":"Vender Juguetes","subtitle":"Catálogo de juguetes","section":"products","icon":"fa-puzzle-piece"},"categoryLibros":{"title":"Vender Libros","subtitle":"Catálogo de libros","section":"products","icon":"fa-book"},"categoryCocina":{"title":"Vender Cocina","subtitle":"Catálogo de cocina","section":"products","icon":"fa-utensils"},"categoryJardin":{"title":"Vender Jardín","subtitle":"Catálogo de jardín","section":"products","icon":"fa-leaf"},"categoryBebes":{"title":"Vender Bebés","subtitle":"Catálogo de bebés","section":"products","icon":"fa-baby"},"categoryMascotas":{"title":"Vender Mascotas","subtitle":"Catálogo de mascotas","section":"products","icon":"fa-paw"},"categorySalud":{"title":"Vender Salud","subtitle":"Catálogo de salud","section":"products","icon":"fa-heart-pulse"},"categoryOficina":{"title":"Vender Oficina","subtitle":"Catálogo de oficina","section":"products","icon":"fa-briefcase"},"ordersPending":{"title":"Pedidos pendientes","subtitle":"Por preparar","section":"orders","icon":"fa-hourglass-half"},"ordersCompleted":{"title":"Pedidos completados","subtitle":"Entregados y recogidos","section":"orders","icon":"fa-circle-check"},"ordersCancelled":{"title":"Pedidos cancelados","subtitle":"Anulados","section":"orders","icon":"fa-ban"},"ordersRefunded":{"title":"Reembolsos","subtitle":"Devoluciones procesadas","section":"orders","icon":"fa-rotate-left"},"pickupReady":{"title":"Listos para recogida","subtitle":"Pendientes de QR","section":"orders","icon":"fa-qrcode"},"sellNovaTech":{"title":"Vender NovaTech","subtitle":"Catálogo de marca","section":"products","icon":"fa-microchip"},"sellCasaLuz":{"title":"Vender CasaLuz","subtitle":"Catálogo de marca","section":"products","icon":"fa-lightbulb"},"sellSportPro":{"title":"Vender SportPro","subtitle":"Catálogo de marca","section":"products","icon":"fa-dumbbell"},"sellBioVida":{"title":"Vender BioVida","subtitle":"Catálogo de marca","section":"products","icon":"fa-leaf"},"sellerSeoAdvanced":{"title":"SEO avanzado","subtitle":"Palabras clave y títulos","section":"seo","icon":"fa-magnifying-glass-chart"},"sellerAdsManager":{"title":"Gestor de anuncios","subtitle":"Campañas de producto","section":"promotions","icon":"fa-bullhorn"},"sellerPromoCalendar":{"title":"Calendario promos","subtitle":"Planifica ofertas","section":"calendar","icon":"fa-calendar-week"},"sellerCouponStudio":{"title":"Estudio de cupones","subtitle":"Crea cupones","section":"coupons","icon":"fa-ticket"},"sellerInventoryAlerts":{"title":"Alertas de inventario","subtitle":"Stock bajo","section":"inventory","icon":"fa-triangle-exclamation"},"sellerStockForecast":{"title":"Previsión de stock","subtitle":"Anticipa la demanda","section":"inventory","icon":"fa-chart-line"},"sellerPriceOptimizer":{"title":"Optimizador de precios","subtitle":"Ajusta márgenes","section":"discounts","icon":"fa-sliders"},"sellerReviewBoost":{"title":"Impulso de reseñas","subtitle":"Solicita opiniones","section":"reviews","icon":"fa-star"},"sellerMessageTemplates":{"title":"Plantillas","subtitle":"Respuestas rápidas","section":"messages","icon":"fa-message"},"sellerAutoReply":{"title":"Respuestas automáticas","subtitle":"Atención 24/7","section":"messages","icon":"fa-robot"},"sellerHolidayMode":{"title":"Modo vacaciones","subtitle":"Pausa tu tienda","section":"settings","icon":"fa-plane"},"sellerPayoutSchedule":{"title":"Calendario de pagos","subtitle":"Cuándo cobras","section":"payouts","icon":"fa-calendar-check"},"sellerTaxCenter":{"title":"Centro fiscal","subtitle":"IVA y modelos","section":"taxes","icon":"fa-landmark"},"sellerInvoiceStudio":{"title":"Estudio de facturas","subtitle":"Diseña facturas","section":"invoices","icon":"fa-file-invoice"},"sellerBrandStory":{"title":"Historia de marca","subtitle":"Cuéntalo en tu tienda","section":"settings","icon":"fa-book-open"},"sellerStorefrontDesign":{"title":"Diseño de tienda","subtitle":"Personaliza tu escaparate","section":"settings","icon":"fa-palette"},"sellerBannerStudio":{"title":"Estudio de banners","subtitle":"Crea cabeceras","section":"promotions","icon":"fa-image"},"sellerBadgeTracker":{"title":"Seguidor de insignias","subtitle":"Logros de calidad","section":"badges","icon":"fa-medal"},"sellerRankTracker":{"title":"Seguidor de ranking","subtitle":"Tu posición","section":"rank","icon":"fa-ranking-star"},"sellerGoalTracker":{"title":"Seguidor de metas","subtitle":"Progreso mensual","section":"goals","icon":"fa-bullseye"},"sellerTrainingPath":{"title":"Ruta de formación","subtitle":"Aprende paso a paso","section":"training","icon":"fa-route"},"sellerCommunityForum":{"title":"Foro de vendedores","subtitle":"Comparte experiencias","section":"community","icon":"fa-comments"},"sellerLiveStudio":{"title":"Estudio en directo","subtitle":"Emisiones","section":"live","icon":"fa-video"},"sellerWidgetGallery":{"title":"Galería de widgets","subtitle":"Inserta en tu web","section":"widgets","icon":"fa-puzzle-piece"},"sellerApiKeys":{"title":"Claves API","subtitle":"Acceso técnico","section":"api","icon":"fa-key"},"sellerWebhookConsole":{"title":"Consola webhooks","subtitle":"Eventos en tiempo real","section":"api","icon":"fa-code-branch"},"sellerIntegrationHub":{"title":"Hub de integraciones","subtitle":"Conecta tu ERP","section":"integrations","icon":"fa-plug"},"sellerDataStudio":{"title":"Estudio de datos","subtitle":"Exporta y analiza","section":"export","icon":"fa-database"},"sellerAuditLog":{"title":"Registro de auditoría","subtitle":"Historial de cambios","section":"tools","icon":"fa-clipboard-list"},"sellerSecurityCenter":{"title":"Centro de seguridad","subtitle":"Protege tu cuenta","section":"settings","icon":"fa-shield-halved"},"sellerCompliance":{"title":"Cumplimiento","subtitle":"Normativa vigente","section":"quality","icon":"fa-scale-balanced"},"sellerLocalization":{"title":"Localización","subtitle":"Idioma y región","section":"settings","icon":"fa-earth-europe"},"sellerTranslation":{"title":"Traducción","subtitle":"Multidioma","section":"settings","icon":"fa-language"},"sellerMultiCurrency":{"title":"Multidivisa","subtitle":"Precios en EUR","section":"settings","icon":"fa-coins"},"sellerGiftServices":{"title":"Servicios de regalo","subtitle":"Envoltorio y nota","section":"settings","icon":"fa-gift"},"sellerLoyaltyProgram":{"title":"Programa de fidelidad","subtitle":"Premia a tus clientes","section":"promotions","icon":"fa-crown"},"sellerReferralProgram":{"title":"Programa de referidos","subtitle":"Invita compradores","section":"promotions","icon":"fa-handshake"},"sellerAffiliateProgram":{"title":"Programa de afiliados","subtitle":"Colaboradores","section":"promotions","icon":"fa-link"},"sellerPartnerNetwork":{"title":"Red de socios","subtitle":"Puntos de recogida","section":"community","icon":"fa-people-arrows"}});
-Object.assign(INFO_PAGES, {"luckyWheel":{"title":"Rueda de la suerte","html":"<p>Gira la ruleta FIJA y gana descuentos exclusivos para tu próxima recogida Click &amp; Collect.</p><p>Disponible para usuarios registrados. Cada giro puede otorgar un cupón de hasta un 10% en productos participantes.</p><p>Abre la ruleta desde tu panel de usuario para jugar.</p>"}});
+Object.assign(INFO_PAGES, {"luckyWheel":{"title":"Rueda de la suerte","html":"<p>Gira la ruleta FIJA y gana descuentos exclusivos para tu próxima recogida Click &amp; Collect.</p><p>Disponible para usuarios registrados. Cada giro puede otorgar saldo FIJA, un cupón de hasta el 10% o un giro extra.</p><p>Empiezas con 2 tiradas y se recupera 1 más cada pocas horas: abre la ruleta desde tu panel de usuario y gira cuando quieras.</p>"}});
 // ===== WRAPPERS: LISTADOS (páginas dedicadas) =====
 window.goDeals2 = () => navigate("deals");
 window.goTodaysDeals2 = () => navigate("todaysDeals");
@@ -15096,7 +15213,11 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             } catch (e) { wrap.innerHTML = '<p style="color:#9ca3af;font-size:13px">No se pudieron cargar tus tarjetas.</p>'; }
         };
 
-        /* ---------------- RULETA ---------------- */
+        /* ---------------- RULETA ----------------
+           Modelo de tiradas tipo "recarga": se empieza con varias tiradas y se
+           recupera una cada X minutos (configurable en el back-office). Así la
+           ruleta nunca se queda muerta hasta el día siguiente y el contador
+           siempre cuadra con lo que se ve. */
         const ROULETTE = [
             { k: 'saldo', v: 2, w: 20, label: '2 €', color: '#0f1b3d' },
             { k: 'saldo', v: 5, w: 16, label: '5 €', color: '#c9a227' },
@@ -15107,140 +15228,364 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             { k: 'pct', v: 10, w: 7, label: '10% dto', color: '#c9a227' },
             { k: 'saldo', v: 20, w: 3, label: '20 €', color: '#0f1b3d' }
         ];
+        const RL_ANIM_MS = 4800;          // duración del giro
+        let _rouletteAngle = 0;           // ángulo acumulado del aro
+        let _rouletteBusy = false;        // giro en curso (bloquea dobles clics)
+        let _rlTimer = null;              // reloj de recarga
+        let _lastPrize = null;            // último premio { prize, at }
+        let _rlAC = null;                 // contexto de audio (ticks del giro)
+
+        // Recarga: minutos entre tiradas. Editable en Ajustes del back-office.
+        function rouletteCooldownMin() {
+            const s = storeSettings() || {};
+            const m = Number(s.rouletteCooldownMin);
+            return (isFinite(m) && m >= 1) ? m : 180;
+        }
+        function rlCooldownTxt() {
+            const m = rouletteCooldownMin();
+            if (m >= 1440) return (m / 1440 === 1 ? 'día' : Math.round(m / 1440) + ' días');
+            if (m >= 60) return (m / 60) + ' h';
+            return m + ' min';
+        }
+        // Estado normalizado: charges (recargables) + extra (ganadas) y nextAt.
+        function rouletteState() {
+            const prof = state.profile || {};
+            const bonus = (state.session && state.profile) ? Math.max(0, Number(levelBenefits().spins) || 0) : 0;
+            const cap = 2 + bonus;                    // tope acumulable (2 de base + nivel)
+            const cd = rouletteCooldownMin() * 60000;
+            const now = Date.now();
+            const r = prof.roulette || {};
+            let charges, nextAt;
+            if (r.charges == null) {
+                // Compatibilidad con el modelo antiguo { day, used }
+                const today = new Date().toDateString();
+                const sameDay = r.day ? r.day === today : (r.last ? new Date(r.last).toDateString() === today : false);
+                const usedToday = sameDay ? Math.max(0, Number(r.used || 0)) : 0;
+                charges = Math.max(0, cap - usedToday);
+                nextAt = r.last ? Number(r.last) + cd : 0;
+            } else {
+                charges = Math.max(0, Math.min(cap, Number(r.charges) || 0));
+                nextAt = Math.max(0, Number(r.nextAt) || 0);
+            }
+            if (charges < cap) {
+                if (!nextAt) nextAt = now + cd;
+                let guard = 0;
+                while (now >= nextAt && charges < cap && guard++ < 400) { charges++; nextAt += cd; }
+                if (charges >= cap) nextAt = 0;
+            } else {
+                nextAt = 0;
+            }
+            const extra = Math.max(0, Number(r.extra) || 0);
+            const left = charges + extra;
+            return { charges, extra, cap, cd, nextAt, left, can: left > 0, bonus, last: Number(r.last) || 0 };
+        }
+        function rlFmt(ms) {
+            const t = Math.max(0, Math.round(ms / 1000));
+            const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+            const p = n => (n < 10 ? '0' : '') + n;
+            return (h > 0 ? h + ':' : '') + p(m) + ':' + p(s);
+        }
+
         function rouletteWheel(size) {
+            const s = size || 260;
             const n = ROULETTE.length, seg = 360 / n;
             const stops = ROULETTE.map((p, i) => `${p.color} ${i * seg}deg ${(i + 1) * seg}deg`).join(', ');
             const labels = ROULETTE.map((p, i) => {
                 const ang = i * seg + seg / 2;
                 const col = p.color === '#c9a227' ? '#0f1b3d' : '#ffffff';
-                return `<div style="position:absolute;left:50%;top:50%;transform:rotate(${ang}deg) translateY(-${size * 0.32}px) rotate(${-ang}deg);transform-origin:0 0;margin-left:-28px;margin-top:-8px;width:56px;text-align:center;font-size:11px;font-weight:800;color:${col};letter-spacing:.02em">${p.label}</div>`;
+                return `<div style="position:absolute;left:50%;top:50%;transform:rotate(${ang}deg) translateY(-${(s * 0.325).toFixed(1)}px) rotate(${-ang}deg);transform-origin:0 0;margin-left:-30px;margin-top:-8px;width:60px;text-align:center;font-size:11px;font-weight:800;color:${col};letter-spacing:.02em">${p.label}</div>`;
             }).join('');
-            return `<div style="position:relative;width:${size}px;height:${size}px;margin:0 auto">
-                <div id="roulette-wheel" style="position:absolute;inset:0;transform:rotate(${_rouletteAngle}deg);border-radius:50%;background:conic-gradient(${stops});box-shadow:0 0 0 8px #fff,0 0 0 11px #c9a227,0 12px 30px rgba(15,27,61,.25);transition:transform 4.2s cubic-bezier(.16,.9,.16,1);will-change:transform">
-                    ${labels}
-                    <div style="position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#fff;border:3px solid #c9a227;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0f1b3d;letter-spacing:.04em">FIJA</div>
+            let bulbs = '';
+            for (let i = 0; i < 16; i++) bulbs += `<i style="--i:${i}"></i>`;
+            return `<div class="rl-stage js-rl-stage" data-state="idle">
+                <div class="rl-halo"></div>
+                <div class="rl-rim">
+                    <div class="rl-bulbs" aria-hidden="true">${bulbs}</div>
+                    <div id="roulette-wheel" class="js-rl-wheel" style="position:absolute;inset:0;transform:rotate(${_rouletteAngle}deg);border-radius:50%;background:conic-gradient(${stops});transition:transform ${RL_ANIM_MS}ms cubic-bezier(.14,.72,.05,1);will-change:transform;backface-visibility:hidden">
+                        ${labels}
+                        <div class="rl-sep"></div>
+                        <div class="rl-hub">FIJA</div>
+                    </div>
+                    <div class="rl-pointer js-rl-ptr"></div>
+                    <div class="rl-flash"></div>
+                    <div class="rl-burst js-rl-burst"></div>
                 </div>
-                <div style="position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:18px solid #ef4444;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))"></div>
             </div>`;
         }
-        function rouletteState() {
-            const r = (state.profile || {}).roulette || {};
-            const today = new Date().toDateString();
-            const bonus = (state.session && state.profile) ? levelBenefits().spins : 0;
-            const perDay = 1 + bonus;                       // tiradas diarias según nivel
-            const sameDay = r.day ? r.day === today : (r.last ? new Date(r.last).toDateString() === today : false);
-            const used = sameDay ? Math.max(0, Number(r.used || 0)) : 0;
-            const extra = Math.max(0, Number(r.extra || 0)); // giros extra ganados en la ruleta
-            const left = Math.max(0, perDay - used) + extra;
-            return { fresh: !sameDay, extra: extra, used: used, perDay: perDay, left: left, can: left > 0, last: r.last || 0 };
+
+        function rlPrizeView(prize) {
+            const map = {
+                saldo: { ic: 'i-gift', txt: `Has ganado <b>${formatEuro(prize.v)}</b> de saldo FIJA` },
+                pct: { ic: 'i-percent', txt: `¡<b>${prize.v}%</b> de descuento en tu próxima compra!` },
+                spin: { ic: 'i-wheel', txt: '¡<b>Otro giro</b>! Puedes volver a tirar ahora' },
+                none: { ic: 'i-target', txt: 'Casi… esta vez no hay premio' }
+            };
+            const m = map[prize.k] || map.none;
+            const cls = prize.k === 'none' ? 'rl-prize is-none' : 'rl-prize';
+            return `<div class="${cls}"><svg class="f-ic" aria-hidden="true"><use href="#${m.ic}"/></svg><span>${m.txt}</span></div>`;
+        }
+        function rlStatusHtml(st) {
+            const bonusTxt = st.bonus > 0 ? ` · +${st.bonus} por nivel` : '';
+            return st.left > 0
+                ? `<b class="rl-ok">${st.left} tirada${st.left === 1 ? '' : 's'} disponible${st.left === 1 ? '' : 's'}</b><span class="rl-mute"> de ${st.cap}${bonusTxt}</span>`
+                : `<b class="rl-warn">Sin tiradas ahora mismo</b><span class="rl-mute"> · máximo ${st.cap}${bonusTxt}</span>`;
+        }
+        function rlNextHtml(st) {
+            if (st.nextAt > 0) {
+                return `<span class="rl-chip"><svg class="f-ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Nueva tirada en ${rlFmt(st.nextAt - Date.now())}</span></span>`;
+            }
+            return `<span class="rl-chip is-full"><svg class="f-ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Tiradas al máximo</span></span>`;
         }
         function roulettePanelHtml() {
             const st = rouletteState();
-            const bonusTxt = st.perDay > 1 ? ` <span style="color:#6d28d9;font-weight:700">(nivel: ${st.perDay}/día)</span>` : '';
-            const status = st.can
-                ? `<b style="color:#047857">Te quedan ${st.left} tirada(s) hoy</b>${bonusTxt}`
-                : `<b style="color:#92400e">Ya has tirado hoy.</b> Vuelve mañana para otra tirada gratis.${bonusTxt}`;
             const pend = Number((state.profile || {}).pendingDiscountPct || 0);
+            const label = st.left > 0 ? (st.last ? 'Girar otra vez' : 'Girar la ruleta') : 'Esperando recarga';
+            const on = st.left > 0;
             return `<div style="text-align:center">
                 ${rouletteWheel(260)}
-                <div style="margin-top:18px;font-size:13px;color:#374151">${status}</div>
-                ${pend > 0 ? `<div style="margin-top:6px;font-size:12px;color:#047857"><i class="fa-solid fa-percent"></i> Tienes un <b>${pend}%</b> de descuento para tu próxima compra (se aplica solo en el pago).</div>` : ''}
-                <button type="button" id="roulette-btn" onclick="rouletteSpin()" ${st.can ? '' : 'disabled'} style="margin-top:14px;width:100%;max-width:260px;background:${st.can ? '#c9a227' : '#e5e7eb'};color:${st.can ? '#0f1b3d' : '#9ca3af'};font-weight:800;padding:13px;border-radius:12px;border:0">${st.can ? 'Girar la ruleta' : 'Vuelve mañana'}</button>
-                ${(_lastPrize && Date.now() - _lastPrize.at < 120000) ? `<div style="margin-top:12px;font-size:14px;font-weight:600;color:#0f1b3d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px">${_lastPrize.msg}</div>` : `<div id="roulette-result" style="margin-top:12px;font-size:14px;min-height:22px;font-weight:600;color:#0f1b3d"></div>`}
-                <p style="margin-top:14px;font-size:11px;color:#9ca3af">Premios: saldo FIJA de 2 a 20 €, descuentos del 5% y 10% para tu próxima compra y giros extra. Una tirada gratis al día (tu nivel suma tiradas extra).</p>
+                <div style="margin-top:16px;font-size:13px" data-rl-status>${rlStatusHtml(st)}</div>
+                <div style="margin-top:8px;min-height:24px;display:flex;justify-content:center" data-rl-nextrow>${rlNextHtml(st)}</div>
+                ${pend > 0 ? `<div class="rl-ok" style="margin-top:8px;font-size:12px"><i class="fa-solid fa-percent"></i> Tienes un <b>${pend}%</b> de descuento para tu próxima compra (se aplica solo en el pago).</div>` : ''}
+                <button type="button" class="rl-btn js-rl-btn" onclick="rouletteSpin()" ${on ? '' : 'disabled'} style="margin-top:12px;width:100%;max-width:280px;background:${on ? 'linear-gradient(140deg,#dcc072,#c8a850 52%,#a9862f)' : '#ecebe6'};color:${on ? '#1b1810' : '#9ca3af'};font-weight:800;letter-spacing:.01em;padding:14px;border-radius:12px;border:${on ? '1px solid rgba(255,255,255,.35)' : '1px solid #e2dfd6'};box-shadow:${on ? '0 10px 24px -14px rgba(150,120,50,.7), inset 0 1px 0 rgba(255,255,255,.45)' : 'none'}">${label}</button>
+                <div data-rl-res style="margin-top:10px">${(_lastPrize && Date.now() - _lastPrize.at < 90000) ? rlPrizeView(_lastPrize.prize) : ''}</div>
+                <p class="rl-fine" style="margin-top:14px;font-size:11px;line-height:1.65">Premios: saldo FIJA de 2 a 20 €, descuentos del 5% y 10% y giros extra. Empiezas con <b>${st.cap}</b> tiradas y se recupera <b>1 cada ${rlCooldownTxt()}</b> (tu nivel suma más).</p>
             </div>`;
         }
+
+        // El panel de la ruleta puede estar en la página completa o en "Mi cuenta":
+        // siempre trabajamos sobre el que se está viendo.
+        function rlScope() {
+            const live = document.getElementById('roulette-live-root');
+            if (live && live.offsetParent !== null) return live;
+            const up = document.getElementById('user-roulette-panel');
+            if (up && up.offsetParent !== null) return up;
+            return null;
+        }
+        function rlQ(sel) {
+            const s = rlScope();
+            const el = s ? s.querySelector(sel) : null;
+            return el || document.querySelector(sel);
+        }
+
+        // Guarda en la nube las tiradas recargadas (solo si cambian).
+        function rlSync() {
+            if (!state.profile) return;
+            const st = rouletteState();
+            const r = state.profile.roulette || {};
+            if (r.charges === st.charges && r.nextAt === st.nextAt && r.extra === st.extra) return;
+            const next = Object.assign({}, r, { charges: st.charges, nextAt: st.nextAt, extra: st.extra });
+            if (!next.day) next.day = new Date().toDateString();
+            try { state.profile.roulette = next; } catch (e) {}
+            mutateCollection('profiles', arr => {
+                const p = arr.find(x => x.userId === state.profile.userId);
+                if (p) p.roulette = next;
+            }).catch(() => {});
+        }
+        function rlRender() {
+            if (_rouletteBusy) return;
+            const y = window.scrollY || window.pageYOffset || 0;
+            const live = document.getElementById('roulette-live-root');
+            if (live) live.innerHTML = roulettePanelHtml();
+            renderRoulettePanel();
+            try { window.scrollTo(0, y); } catch (e) {}
+            rlClock();
+        }
+        // Reloj de la recarga: cuando llega a cero se repinta sola.
+        function rlClock() {
+            if (_rlTimer) { clearInterval(_rlTimer); _rlTimer = null; }
+            const tick = () => {
+                const scope = rlScope();
+                if (!scope) { clearInterval(_rlTimer); _rlTimer = null; return; }
+                const st = rouletteState();
+                const row = scope.querySelector('[data-rl-nextrow]');
+                if (st.nextAt > 0) {
+                    if (row) row.innerHTML = rlNextHtml(st);
+                    if (st.nextAt - Date.now() <= 0 && !_rouletteBusy) { rlSync(); rlRender(); }
+                }
+            };
+            tick();
+            _rlTimer = setInterval(tick, 1000);
+        }
+        function rlUpdateUi() {
+            try {
+                const st = rouletteState();
+                const btn = rlQ('.js-rl-btn');
+                const on = st.left > 0;
+                if (btn) {
+                    btn.disabled = !on;
+                    btn.textContent = on ? 'Girar otra vez' : 'Esperando recarga';
+                    btn.style.background = on ? 'linear-gradient(140deg,#dcc072,#c8a850 52%,#a9862f)' : '#ecebe6';
+                    btn.style.color = on ? '#1b1810' : '#9ca3af';
+                    btn.style.border = on ? '1px solid rgba(255,255,255,.35)' : '1px solid #e2dfd6';
+                    btn.style.boxShadow = on ? '0 10px 24px -14px rgba(150,120,50,.7), inset 0 1px 0 rgba(255,255,255,.45)' : 'none';
+                    btn.style.opacity = '1';
+                }
+                const status = rlQ('[data-rl-status]');
+                if (status) status.innerHTML = rlStatusHtml(st);
+                const row = rlQ('[data-rl-nextrow]');
+                if (row) row.innerHTML = rlNextHtml(st);
+                rlClock();
+            } catch (e) {}
+        }
+
+        /* ---- Efectos de sonido (ticks del giro + campanilla del premio) ---- */
+        function rlSoundOn() {
+            try { const l = localStorage.getItem('fija_roulette_sound'); if (l != null) return l !== '0'; } catch (e) {}
+            const s = storeSettings() || {};
+            return s.rouletteSound !== false;
+        }
+        function rlBeep(freq, vol, dur, type) {
+            try {
+                if (!rlSoundOn()) return;
+                _rlAC = _rlAC || new (window.AudioContext || window.webkitAudioContext)();
+                if (_rlAC.state === 'suspended') { try { _rlAC.resume(); } catch (e) {} }
+                const ac = _rlAC, t = ac.currentTime;
+                const o = ac.createOscillator(), g = ac.createGain();
+                o.type = type || 'triangle';
+                o.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                o.connect(g); g.connect(ac.destination);
+                o.start(t); o.stop(t + dur + 0.02);
+            } catch (e) {}
+        }
+        function rlTicks(totalMs) {
+            const ptr = rlQ('.js-rl-ptr');
+            const t0 = Date.now();
+            const loop = () => {
+                if (!_rouletteBusy) return;
+                const p = Math.min(1, (Date.now() - t0) / totalMs);
+                if (ptr) {
+                    ptr.classList.add('is-tick');
+                    setTimeout(() => { try { ptr.classList.remove('is-tick'); } catch (e) {} }, 70);
+                }
+                rlBeep(1420 - p * 560, 0.03 + (1 - p) * 0.02, 0.05, 'square');
+                if (p < 1) setTimeout(loop, 42 + Math.pow(p, 2.1) * 240);
+            };
+            loop();
+        }
+        function rlChime(win) {
+            const notes = win ? [523.25, 659.25, 783.99, 1046.5] : [392, 311.13];
+            notes.forEach((f, i) => setTimeout(() => rlBeep(f, 0.055, 0.26, 'sine'), i * 95));
+        }
+        function rlBurst(host) {
+            if (!host) return;
+            const colors = ['#e6cd88', '#c9a227', '#ffffff', '#f7e6b8', '#8d3d35', '#0f1b3d'];
+            let html = '';
+            for (let i = 0; i < 34; i++) {
+                const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 130;
+                const tx = Math.cos(a) * d, ty = Math.sin(a) * d - 24;
+                const sz = (5 + Math.random() * 6).toFixed(1);
+                const c = colors[i % colors.length];
+                const glow = i % 4 === 0 ? `box-shadow:0 0 8px 2px rgba(230,205,136,.85);background:#fff;` : `box-shadow:0 0 0 1px rgba(255,255,255,.4);`;
+                html += `<span class="rl-p" style="width:${sz}px;height:${sz}px;--tx:${tx.toFixed(0)}px;--ty:${ty.toFixed(0)}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg;--d:${(Math.random() * 0.14).toFixed(2)}s;--c:${c};${glow}${i % 3 === 0 ? 'border-radius:50%;' : ''}"></span>`;
+            }
+            host.innerHTML = html;
+            setTimeout(() => { try { host.innerHTML = ''; } catch (e) {} }, 2100);
+        }
+
         window.openRoulette = () => {
             if (!rouletteEnabled()) { showToast('La ruleta está desactivada', true); return; }
             if (!state.session || !state.profile) { showToast('Inicia sesión para jugar', true); openAuthModal(); return; }
-            // Si la ruleta ya está abierta se repinta en el sitio (sin volver arriba ni perder el ángulo).
+            rlSync();
+            const y = window.scrollY || window.pageYOffset || 0;
+            // Si ya está abierta se repinta en el sitio (sin volver arriba ni perder el ángulo).
             const host = document.getElementById('roulette-live-root');
             if (host && state.currentPageDesc && state.currentPageDesc.title === 'Ruleta de premios') {
-                const y = window.scrollY || window.pageYOffset || 0;
                 host.innerHTML = roulettePanelHtml();
                 try { window.scrollTo(0, y); } catch (e) {}
+                rlClock();
                 return;
             }
-            showGenericModal('Ruleta de premios', `<div id="roulette-live-root" style="font-size:14px">${roulettePanelHtml()}</div>`);
+            showGenericModal('Ruleta de premios', `<div id="roulette-live-root" style="font-size:14px;max-width:420px;margin:0 auto">${roulettePanelHtml()}</div>`);
+            setTimeout(rlClock, 80);
         };
         window.renderRoulettePanel = () => {
             const el = document.getElementById('user-roulette-panel');
             if (!el) return;
             el.innerHTML = roulettePanelHtml();
         };
-        let _rouletteBusy = false;
-        let _lastPrize = null;
-        let _rouletteAngle = 0;
+
         window.rouletteSpin = async () => {
             if (_rouletteBusy) return;
             const st = rouletteState();
-            if (!st.can) { showToast('Ya has tirado hoy. Vuelve mañana.', true); return; }
-            _rouletteBusy = true;
-            const wheel = document.getElementById('roulette-wheel');
-            const btn = document.getElementById('roulette-btn');
-            if (btn) { btn.disabled = true; btn.style.opacity = '.7'; }
-            // sorteo ponderado
-            const totalW = ROULETTE.reduce((s, p) => s + p.w, 0);
-            let r = Math.random() * totalW, idx = 0;
-            for (let i = 0; i < ROULETTE.length; i++) { r -= ROULETTE[i].w; if (r <= 0) { idx = i; break; } }
-            const seg = 360 / ROULETTE.length;
-            const center = idx * seg + seg / 2;
-            const turns = 5 + Math.floor(Math.random() * 3);
-            // Siempre gira hacia delante (horario) desde el ángulo actual, así no
-            // "rebobina" en tiradas consecutivas.
-            const base = Math.ceil((_rouletteAngle || 0) / 360) * 360;
-            const target = base + turns * 360 + (360 - center);
-            if (wheel) { wheel.style.transform = 'rotate(' + target + 'deg)'; }
-            _rouletteAngle = target;
-            await new Promise(res => setTimeout(res, 4400));
-            const prize = ROULETTE[idx];
-            const today = new Date().toDateString();
-            // Consumo de tiradas: primero las del día según nivel, luego las extra ganadas
-            const dailyLeft = Math.max(0, st.perDay - (st.fresh ? 0 : st.used));
-            const consumesDaily = dailyLeft > 0;
-            const newUsed = consumesDaily ? (st.fresh ? 0 : st.used) + 1 : (st.fresh ? 0 : st.used);
-            const extraLeft = consumesDaily ? st.extra : Math.max(0, st.extra - 1);
-            const nextRoulette = { last: Date.now(), day: today, used: newUsed, extra: Math.max(0, prize.k === 'spin' ? extraLeft + 1 : extraLeft) };
-            // 1) Aplica el premio en local al instante (la UI nunca espera a la red)
-            try {
-                if (prize.k === 'saldo' && typeof setBalanceLocal === 'function') setBalanceLocal(myBalance() + prize.v);
-                if (prize.k === 'pct') state.profile.pendingDiscountPct = Math.max(Number(state.profile.pendingDiscountPct) || 0, prize.v);
-                state.profile.roulette = nextRoulette;
-            } catch (e) {}
-            // 2) Muestra el resultado ya
-            const res = document.getElementById('roulette-result');
-            const msg = prize.k === 'saldo' ? `<i class="fa-solid fa-coins" style="color:#047857"></i> ¡Has ganado <b>${formatEuro(prize.v)}</b> de saldo!`
-                : prize.k === 'pct' ? `<i class="fa-solid fa-percent" style="color:#047857"></i> ¡<b>${prize.v}%</b> de descuento en tu próxima compra!`
-                : prize.k === 'spin' ? `<i class="fa-solid fa-rotate" style="color:#047857"></i> ¡Tienes <b>otro giro</b>!`
-                : `<i class="fa-solid fa-face-smile" style="color:#92400e"></i> Casi… esta vez no hay premio. Mañana tienes otra tirada.`;
-            if (res) res.innerHTML = msg;
-            _lastPrize = { msg: msg, at: Date.now() };
-            if (typeof showToast === 'function') showToast(prize.k === 'none' ? 'Esta vez no hay premio' : '¡Premio conseguido!');
-            const btn2 = document.getElementById('roulette-btn');
-            const st2 = rouletteState();
-            if (btn2) {
-                btn2.disabled = !st2.can;
-                btn2.textContent = st2.can ? 'Girar otra vez' : 'Vuelve mañana';
-                btn2.style.background = st2.can ? '#c9a227' : '#e5e7eb';
-                btn2.style.color = st2.can ? '#0f1b3d' : '#9ca3af';
-                btn2.style.opacity = '1';
+            if (!st.can) {
+                showToast(st.nextAt ? 'Sin tiradas: la próxima llega en ' + rlFmt(st.nextAt - Date.now()) : 'Has agotado tus tiradas', true);
+                return;
             }
-            // 3) Persistencia en segundo plano (no bloquea ni retrasa el premio)
-            mutateCollection('profiles', arr => {
-                const p = arr.find(x => x.userId === state.profile.userId);
-                if (!p) return;
-                p.roulette = nextRoulette;
-                if (prize.k === 'saldo') p.balance = +(Math.max(0, Number(p.balance) || 0) + prize.v).toFixed(2);
-                if (prize.k === 'pct') p.pendingDiscountPct = Math.max(Number(p.pendingDiscountPct) || 0, prize.v);
-            }).catch(e => console.warn('ruleta: no se pudo guardar', e));
-            // 4) Refresca el estado EN SU SITIO (sin reabrir la página ni saltar el scroll)
-            setTimeout(() => {
+            _rouletteBusy = true;
+            const stage = rlQ('.js-rl-stage');
+            const wheel = rlQ('#roulette-wheel');
+            const btn = rlQ('.js-rl-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Girando…'; btn.style.opacity = '.92'; }
+            if (stage) { stage.setAttribute('data-state', 'spinning'); stage.classList.remove('is-win'); }
+            try {
+                // Sorteo ponderado
+                const totalW = ROULETTE.reduce((s, p) => s + p.w, 0);
+                let r = Math.random() * totalW, idx = 0;
+                for (let i = 0; i < ROULETTE.length; i++) { r -= ROULETTE[i].w; if (r <= 0) { idx = i; break; } }
+                const seg = 360 / ROULETTE.length;
+                const center = idx * seg + seg / 2;
+                const turns = 5 + Math.floor(Math.random() * 3);
+                // Siempre hacia delante desde el ángulo actual: no "rebobina" y
+                // cada tirada vuelve a animarse (aunque el panel se haya repintado).
+                const base = Math.ceil((_rouletteAngle || 0) / 360) * 360;
+                const target = base + turns * 360 + (360 - center);
+                if (wheel) {
+                    wheel.style.transition = 'none';
+                    wheel.style.transform = 'rotate(' + (_rouletteAngle || 0) + 'deg)';
+                    void wheel.offsetWidth;
+                    wheel.style.transition = 'transform ' + RL_ANIM_MS + 'ms cubic-bezier(.14,.72,.05,1)';
+                    wheel.style.transform = 'rotate(' + target + 'deg)';
+                }
+                _rouletteAngle = target;
+                rlTicks(RL_ANIM_MS);
+                await new Promise(res => setTimeout(res, RL_ANIM_MS + 140));
+
+                const prize = ROULETTE[idx];
+                // Tiradas: primero las recargables y después las extra ganadas
+                const now = Date.now();
+                let charges = st.charges, extra = st.extra, nextAt = st.nextAt;
+                if (st.charges > 0) {
+                    charges = st.charges - 1;
+                    if (st.charges >= st.cap) nextAt = now + st.cd;   // arranca la recarga
+                } else {
+                    extra = Math.max(0, st.extra - 1);
+                }
+                if (prize.k === 'spin') extra = Math.min(5, extra + 1);
+                const nextRoulette = { last: now, day: new Date().toDateString(), charges: charges, extra: extra, nextAt: charges >= st.cap ? 0 : nextAt };
+                // 1) El premio se aplica en local al instante (la UI no espera a la red)
                 try {
-                    const host = document.getElementById('roulette-live-root');
-                    if (host) { const y = window.scrollY || window.pageYOffset || 0; host.innerHTML = roulettePanelHtml(); window.scrollTo(0, y); }
-                    renderRoulettePanel();
-                } catch (e) {} finally { _rouletteBusy = false; }
-            }, 700);
+                    if (prize.k === 'saldo' && typeof setBalanceLocal === 'function') setBalanceLocal(myBalance() + prize.v);
+                    if (prize.k === 'pct' && state.profile) state.profile.pendingDiscountPct = Math.max(Number(state.profile.pendingDiscountPct) || 0, prize.v);
+                    if (state.profile) state.profile.roulette = nextRoulette;
+                } catch (e) {}
+                _lastPrize = { prize: prize, at: now };
+                // 2) Efectos + resultado
+                if (stage) { stage.setAttribute('data-state', 'idle'); stage.classList.add('is-win'); }
+                if (prize.k !== 'none') { rlBurst(rlQ('.js-rl-burst')); rlChime(true); } else { rlChime(false); }
+                const res = rlQ('[data-rl-res]');
+                if (res) res.innerHTML = rlPrizeView(prize);
+                if (typeof showToast === 'function') showToast(prize.k === 'none' ? 'Esta vez no hay premio' : '¡Premio conseguido!');
+                // 3) Botón y contador EN SU SITIO (sin repintar el escenario)
+                rlUpdateUi();
+                // 4) Persistencia en segundo plano
+                mutateCollection('profiles', arr => {
+                    const p = arr.find(x => x.userId === state.profile.userId);
+                    if (!p) return;
+                    p.roulette = nextRoulette;
+                    if (prize.k === 'saldo') p.balance = +(Math.max(0, Number(p.balance) || 0) + prize.v).toFixed(2);
+                    if (prize.k === 'pct') p.pendingDiscountPct = Math.max(Number(p.pendingDiscountPct) || 0, prize.v);
+                }).catch(e => console.warn('ruleta: no se pudo guardar', e));
+            } catch (e) {
+                console.warn('ruleta:', e);
+                try { rlUpdateUi(); } catch (_) {}
+                if (typeof showToast === 'function') showToast('No se pudo girar, inténtalo otra vez', true);
+            } finally {
+                _rouletteBusy = false;
+                if (stage) stage.setAttribute('data-state', 'idle');
+            }
         };
 
 
