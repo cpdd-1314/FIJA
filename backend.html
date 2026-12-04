@@ -236,7 +236,7 @@
                             <form id="seller-coupon-form" onsubmit="createSellerCoupon(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Código</label><input id="scp-code" required placeholder="VERANO10" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-fija-900 outline-none"></div>
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Etiqueta</label><input id="scp-label" required placeholder="10% en tu tienda" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-fija-900 outline-none"></div>
-                                <div><label class="block text-xs font-medium text-fija-700 mb-1">Tipo</label><select id="scp-type" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-fija-900 outline-none"><option value="pct">Porcentaje</option><option value="ship">Envío/recogida</option></select></div>
+                                <div><label class="block text-xs font-medium text-fija-700 mb-1">Tipo</label><select id="scp-type" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-fija-900 outline-none"><option value="pct">Porcentaje</option><option value="ship">Recogida gratuita</option></select></div>
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Valor (%)</label><input id="scp-value" type="number" min="1" max="90" value="10" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-fija-900 outline-none"></div>
                                 <div><button type="submit" class="w-full bg-fija-900 hover:bg-fija-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"><i class="fa-solid fa-ticket mr-1"></i>Crear</button></div>
                             </form>
@@ -546,7 +546,7 @@
                             <h2 class="font-semibold mb-4">Nuevo cupón</h2>
                             <form id="coupon-form" onsubmit="createCoupon(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Código</label><input type="text" id="cp-code" required maxlength="20" placeholder="VERANO25" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm uppercase"></div>
-                                <div><label class="block text-xs font-medium text-fija-700 mb-1">Tipo</label><select id="cp-type" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm"><option value="pct">Porcentaje (%)</option><option value="ship">Envío/recogida</option></select></div>
+                                <div><label class="block text-xs font-medium text-fija-700 mb-1">Tipo</label><select id="cp-type" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm"><option value="pct">Porcentaje (%)</option><option value="ship">Recogida gratuita</option></select></div>
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Valor</label><input type="number" id="cp-value" min="0" step="1" value="10" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm"></div>
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Etiqueta visible</label><input type="text" id="cp-label" required placeholder="25% de descuento" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm"></div>
                                 <button type="submit" class="bg-fija-900 hover:bg-fija-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"><i class="fa-solid fa-plus mr-1"></i>Crear cupón</button>
@@ -568,7 +568,7 @@
                             <h2 class="font-semibold mb-4">Comisiones y ventas</h2>
                             <div class="grid sm:grid-cols-2 gap-4">
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Comisión FIJA por venta (%)</label><input type="number" id="set-commission" min="0" max="50" step="0.1" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm"></div>
-                                <div><label class="block text-xs font-medium text-fija-700 mb-1">Umbral de envío gratis (€, 0 = desactivado)</label><input type="number" id="set-freeship" min="0" step="0.01" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm"></div>
+                                <div><label class="block text-xs font-medium text-fija-700 mb-1">Mínimo de pedido (€, 0 = sin mínimo)</label><input type="number" id="set-freeship" min="0" step="0.01" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm"></div>
                             </div>
                         </div>
                         <div class="bg-white rounded-xl border border-fija-200 p-6 mb-6">
@@ -665,15 +665,16 @@
                                 <h2 class="font-semibold">Asistente del chat (IA opcional)</h2>
                                 <span id="chat-ai-state" class="text-[11px] px-2 py-1 rounded-full bg-fija-100 text-fija-600">modo local</span>
                             </div>
-                            <p class="text-xs text-fija-500 mb-4 leading-relaxed">El asistente de la tienda ya funciona <b>sin configurar nada</b>: busca en el catálogo, rastrea pedidos, aplica cupones y responde dudas con datos reales. Con el <b>modo abierto</b> activado también contesta cualquier otra pregunta; si añades una <b>API Key</b> lo hace con tu modelo (y con el catálogo, las ofertas y los pedidos del cliente como contexto, para no inventar precios). Sin clave, el modo abierto usa un modelo público gratuito como respaldo.</p>
+                            <p class="text-xs text-fija-500 mb-4 leading-relaxed">El asistente de la tienda ya funciona <b>sin configurar nada</b>: busca en el catálogo, rastrea pedidos, aplica cupones y responde dudas con datos reales. Con el <b>modo abierto</b> activado también contesta cualquier otra pregunta (y, si no la sabe, la busca en internet y cita la fuente); si añades una <b>API Key</b> lo hace con tu modelo (y con el catálogo, las ofertas y los pedidos del cliente como contexto, para no inventar precios). Sin clave, el modo abierto usa un modelo público gratuito como respaldo.</p>
                             <label class="flex items-start gap-2 mb-4 text-sm text-fija-700"><input type="checkbox" id="set-chat-open" class="rounded border-fija-300 mt-0.5" checked><span><b>Responder a cualquier pregunta</b> (modo abierto)<br><span class="text-[11px] text-fija-400 leading-relaxed">Activado, el asistente contesta también preguntas que no tienen que ver con la tienda (cultura general, cocina, cálculos…). Si lo desactivas, vuelve a ser el asistente profesional de FIJA y solo responde a temas de la tienda.</span></span></label>
+                            <label class="flex items-start gap-2 mb-4 text-sm text-fija-700"><input type="checkbox" id="set-chat-web" class="rounded border-fija-300 mt-0.5" checked><span><b>Buscar en internet</b> cuando la respuesta no está en la tienda<br><span class="text-[11px] text-fija-400 leading-relaxed">Antes de contestar consulta fuentes públicas abiertas (Wikipedia en español e inglés) y añade la fuente al final. Solo se usa en modo abierto y solo para preguntas que no son de la tienda. Sin coste y sin claves.</span></span></label>
                             <label class="flex items-center gap-2 mb-4 text-sm text-fija-700"><input type="checkbox" id="set-chat-ai-enabled" class="rounded border-fija-300" checked><span>Usar IA para las preguntas que no entiende el motor local</span></label>
                             <div class="grid sm:grid-cols-2 gap-3 mb-3">
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Endpoint (compatible OpenAI)</label><input type="text" id="set-chat-ai-endpoint" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm" placeholder="https://api.groq.com/openai/v1/chat/completions"></div>
                                 <div><label class="block text-xs font-medium text-fija-700 mb-1">Modelo</label><input type="text" id="set-chat-ai-model" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm" placeholder="openai/gpt-oss-20b"></div>
                             </div>
                             <div class="mb-3"><label class="block text-xs font-medium text-fija-700 mb-1">API Key</label><input type="password" id="set-chat-ai-key" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm font-mono" placeholder="gsk_... / sk-... (se guarda en los ajustes de la tienda)"></div>
-                            <div><label class="block text-xs font-medium text-fija-700 mb-1">Instrucciones extra para el asistente <span class="text-fija-400 font-normal">(opcional)</span></label><textarea id="set-chat-ai-prompt" rows="3" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm" placeholder="Ej.: tutea al cliente, no des plazos distintos a 24-48 h, promociona la categoría Electrónica..."></textarea></div>
+                            <div><label class="block text-xs font-medium text-fija-700 mb-1">Instrucciones extra para el asistente <span class="text-fija-400 font-normal">(opcional)</span></label><textarea id="set-chat-ai-prompt" rows="3" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm" placeholder="Ej.: tutea al cliente, no des plazos distintos a 2 h, promociona la categoría Electrónica..."></textarea></div>
                             <p class="text-[11px] text-fija-400 mt-2 leading-relaxed">Opciones gratuitas: <b>Groq</b> (console.groq.com → API Keys; modelos actuales: <span class="font-mono">openai/gpt-oss-20b</span>, <span class="font-mono">openai/gpt-oss-120b</span>, <span class="font-mono">llama-3.3-70b-versatile</span>), <b>OpenRouter</b> (<span class="font-mono">https://openrouter.ai/api/v1/chat/completions</span>) o <b>Hugging Face</b> Router. Groq retira modelos a menudo: si ves un error 404 de modelo, pulsa «Ver modelos disponibles». Aviso: al ser una web estática la clave viaja al navegador; usa una clave dedicada con límite de gasto y cámbiala si ves uso raro.</p>
                             <div class="flex flex-wrap gap-2 mt-4">
                                 <button onclick="testChatAi()" class="border border-fija-300 text-fija-700 hover:bg-fija-50 px-4 py-2 rounded-lg text-sm font-medium"><i class="fa-solid fa-flask mr-2"></i>Probar la IA</button>
@@ -684,7 +685,7 @@
                         <div class="bg-white rounded-xl border border-fija-200 p-6 mb-6">
                             <h2 class="font-semibold mb-1">Respuestas propias del asistente <span class="text-fija-400 font-normal text-sm">(opcional)</span></h2>
                             <p class="text-xs text-fija-500 mb-3 leading-relaxed">Enseña al chat tus respuestas exactas: una línea por pregunta con el formato <span class="font-mono bg-fija-50 px-1 rounded">pregunta | respuesta</span>. Tienen prioridad sobre todo lo demás (catálogo incluido) y funcionan <b>sin IA</b>. Acepta erratas y acentos. Usa <b>**negrita**</b> para resaltar.</p>
-                            <textarea id="set-bot-faq" rows="6" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm font-mono text-[12px]" placeholder="hacéis envío a domicilio | No: todo es Click & Collect. Recoges gratis en el punto del vendedor en 24-48 h con tu QR.
+                            <textarea id="set-bot-faq" rows="6" class="w-full border border-fija-300 rounded-lg px-3 py-2 text-sm font-mono text-[12px]" placeholder="hacéis envíos a domicilio | En FIJA no hay reparto: todo es Click & Collect. Recoges gratis en el punto del vendedor en 2 h con tu QR.
 tenéis tienda física | Somos un marketplace: cada vendedor tiene su punto de recogida. Míralos en «Puntos de recogida».
 pagáis a plazos | Sí, con Sequra a partir de 30 €: 3, 6 o 12 meses sin intereses."></textarea>
                             <p class="text-[11px] text-fija-400 mt-2">Consejo: escribe las preguntas tal y como las haría un cliente («cuánto tarda», «puedo cambiar la talla»), no como un manual.</p>
@@ -890,7 +891,7 @@ pagáis a plazos | Sí, con Sequra a partir de 30 €: 3, 6 o 12 meses sin inter
             welcomeSubject: '¡Gracias por suscribirte a {{tienda}}!', welcomeMessage: '',
             orderEmailEnabled: true, emailjsOrderTemplate: '', orderSubject: 'Tu pedido {{pedido}} en {{tienda}}', orderMessage: '',
             deliveredEmailEnabled: true, emailjsDeliveredTemplate: '', deliveredSubject: 'Tu pedido {{pedido}} ya está entregado · valóralo', deliveredMessage: '',
-            chatAiEnabled: true, chatOpenAnswers: true, chatAiEndpoint: '', chatAiModel: '', chatAiKey: '', chatAiPrompt: '', botFaqCustom: '', kamiEnabled: false,
+            chatAiEnabled: true, chatOpenAnswers: true, chatWebSearch: true, chatAiEndpoint: '', chatAiModel: '', chatAiKey: '', chatAiPrompt: '', botFaqCustom: '', kamiEnabled: false,
             giftCardsEnabled: true, rouletteEnabled: true };
         const DEFAULTS = { products: DEFAULT_PRODUCTS, orders: DEFAULT_ORDERS, profiles: DEFAULT_PROFILES, coupons: DEFAULT_COUPONS, settings: DEFAULT_SETTINGS, reports: [], tickets: [] };
         // Ruta base de los JSON (carpeta data/ o raíz plana). Se rellena en el primer readDataFile.
@@ -1994,7 +1995,7 @@ pagáis a plazos | Sí, con Sequra a partir de 30 €: 3, 6 o 12 meses sin inter
             document.getElementById('cp-table').innerHTML = rows.length ? rows.map(c => `<tr>
                 <td class="px-6 py-4 font-mono font-bold">${escapeHtml(c.code)}</td>
                 <td class="px-6 py-4">${escapeHtml(c.label || '—')}</td>
-                <td class="px-6 py-4">${c.type === 'pct' ? 'Porcentaje' : 'Envío/recogida'}</td>
+                <td class="px-6 py-4">${c.type === 'pct' ? 'Porcentaje' : 'Recogida gratuita'}</td>
                 <td class="px-6 py-4">${c.type === 'pct' ? c.value + '%' : '—'}</td>
                 <td class="px-6 py-4">${c.active === false ? '<span class="inline-block text-xs px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-medium">Inactivo</span>' : '<span class="inline-block text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-medium">Activo</span>'} <span class="text-xs text-fija-400 ml-1">${uses[c.code] || 0} usos</span></td>
                 <td class="px-6 py-4 whitespace-nowrap">
@@ -2038,7 +2039,7 @@ pagáis a plazos | Sí, con Sequra a partir de 30 €: 3, 6 o 12 meses sin inter
             document.getElementById('scp-table').innerHTML = rows.length ? rows.map(c => `<tr>
                 <td class="px-6 py-4 font-mono font-bold">${escapeHtml(c.code)}</td>
                 <td class="px-6 py-4">${escapeHtml(c.label || '—')}</td>
-                <td class="px-6 py-4">${c.type === 'pct' ? c.value + '%' : 'Envío/recogida'}</td>
+                <td class="px-6 py-4">${c.type === 'pct' ? c.value + '%' : 'Recogida gratuita'}</td>
                 <td class="px-6 py-4">${c.active === false ? '<span class="inline-block text-xs px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-medium">Inactivo</span>' : '<span class="inline-block text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-medium">Activo</span>'}</td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     <button onclick="toggleSellerCoupon('${escapeHtml(c.code)}')" class="text-fija-900 hover:underline text-sm mr-3">${c.active === false ? 'Activar' : 'Desactivar'}</button>
@@ -2081,7 +2082,7 @@ pagáis a plazos | Sí, con Sequra a partir de 30 €: 3, 6 o 12 meses sin inter
             '· Novedades y productos recién llegados',
             '· Cupones exclusivos para suscriptores',
             '',
-            'Y recuerda: con Click & Collect reservas online y recoges en tienda en 24-48 h, sin coste de envío.',
+            'Y recuerda: con Click & Collect reservas online y recoges en tienda en 2 h, sin coste añadido.',
             '',
             'Tu correo registrado es {{email}}.'
         ].join('\n');
@@ -2352,10 +2353,11 @@ Recibes este correo porque tu pedido se ha entregado con la cuenta ${escapeHtml(
             const key = String(s.chatAiKey || '').trim();
             const on = s.chatAiEnabled !== false;
             const open = s.chatOpenAnswers !== false;
+            const web = s.chatWebSearch !== false;
             let txt = 'modo local', cls = 'bg-fija-100 text-fija-600';
             if (!on) { txt = 'IA desactivada'; cls = 'bg-gray-100 text-gray-500'; }
-            else if (key) { txt = open ? 'IA activa · cualquier pregunta' : 'IA activa · solo tienda'; cls = 'bg-green-100 text-green-700'; }
-            else if (open) { txt = 'modo abierto · sin clave'; cls = 'bg-amber-100 text-amber-700'; }
+            else if (key) { txt = open ? (web ? 'IA activa · internet' : 'IA activa · cualquier pregunta') : 'IA activa · solo tienda'; cls = 'bg-green-100 text-green-700'; }
+            else if (open) { txt = web ? 'modo abierto · internet' : 'modo abierto · sin clave'; cls = 'bg-amber-100 text-amber-700'; }
             el.textContent = txt; el.className = 'text-[11px] px-2 py-1 rounded-full ' + cls;
         }
         window.chatAiState = chatAiState;
@@ -2730,6 +2732,8 @@ Recibes este correo porque tu pedido se ha entregado con la cuenta ${escapeHtml(
             if (cEn) cEn.checked = state.settings.chatAiEnabled !== false;
             const cOpen = document.getElementById('set-chat-open');
             if (cOpen) cOpen.checked = state.settings.chatOpenAnswers !== false;
+            const cWeb = document.getElementById('set-chat-web');
+            if (cWeb) cWeb.checked = state.settings.chatWebSearch !== false;
             chatAiState();
             emailConfigState();
             orderEmailConfigState();
@@ -2759,6 +2763,7 @@ Recibes este correo porque tu pedido se ha entregado con la cuenta ${escapeHtml(
             const deliveredMessage = ((document.getElementById('set-delivered-message') || {}).value || '').trim() || DELIVERED_TEXT_DEFAULT;
             const chatAiEnabled = !!(document.getElementById('set-chat-ai-enabled') || {}).checked;
             const chatOpenAnswers = !!(document.getElementById('set-chat-open') || {}).checked;
+            const chatWebSearch = !!(document.getElementById('set-chat-web') || {}).checked;
             const chatAiEndpoint = val('set-chat-ai-endpoint');
             const chatAiModel = val('set-chat-ai-model');
             const chatAiKey = val('set-chat-ai-key');
@@ -2773,7 +2778,7 @@ Recibes este correo porque tu pedido se ha entregado con la cuenta ${escapeHtml(
                     obj.emailWebhookUrl = emailWebhookUrl; obj.welcomeSubject = welcomeSubject; obj.welcomeMessage = welcomeMessage;
                     obj.orderEmailEnabled = orderEnabled; obj.emailjsOrderTemplate = emailjsOrderTemplate; obj.orderSubject = orderSubject; obj.orderMessage = orderMessage;
                     obj.deliveredEmailEnabled = deliveredEnabled; obj.emailjsDeliveredTemplate = emailjsDeliveredTemplate; obj.deliveredSubject = deliveredSubject; obj.deliveredMessage = deliveredMessage;
-                    obj.chatAiEnabled = chatAiEnabled; obj.chatOpenAnswers = chatOpenAnswers; obj.chatAiEndpoint = chatAiEndpoint; obj.chatAiModel = chatAiModel; obj.chatAiKey = chatAiKey; obj.chatAiPrompt = chatAiPrompt; obj.botFaqCustom = botFaqCustom; obj.kamiEnabled = kamiEnabled; obj.giftCardsEnabled = giftCardsEnabled; obj.rouletteEnabled = rouletteEnabled; });
+                    obj.chatAiEnabled = chatAiEnabled; obj.chatOpenAnswers = chatOpenAnswers; obj.chatWebSearch = chatWebSearch; obj.chatAiEndpoint = chatAiEndpoint; obj.chatAiModel = chatAiModel; obj.chatAiKey = chatAiKey; obj.chatAiPrompt = chatAiPrompt; obj.botFaqCustom = botFaqCustom; obj.kamiEnabled = kamiEnabled; obj.giftCardsEnabled = giftCardsEnabled; obj.rouletteEnabled = rouletteEnabled; });
                 await loadAll(); showToast('Ajustes guardados');
             } catch (e) { console.error(e); showToast('Error al guardar los ajustes', true); }
         };

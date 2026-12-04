@@ -2939,7 +2939,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                 <div>
                     <h4 class="font-bold text-sm mb-4 text-fija-gold">Ayuda</h4>
                     <ul class="space-y-2.5 text-sm text-white/60">
-                        <li><button type="button" onclick="openHelp('envio')" class="hover:text-white">Recogida y entrega</button></li>
+                        <li><button type="button" onclick="openHelp('envio')" class="hover:text-white">Recogida Click &amp; Collect</button></li>
                         <li><button type="button" onclick="openHelp('pagos')" class="hover:text-white">Métodos de pago</button></li>
                         <li><button type="button" onclick="openHelp('devoluciones')" class="hover:text-white">Devoluciones</button></li>
                         <li><button type="button" onclick="openContactForm()" class="hover:text-white">Contactar</button></li>
@@ -3099,6 +3099,18 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
             box-shadow: 0 1px 2px rgba(23,21,15,.035);
         }
         .cbp-b b, .cbp-b strong { font-weight: 600; color: #17150f; }
+        .cbp-typing-tx { font-size: 11.5px; color: #8a7f66; margin-right: 2px; }
+        .cbp-src {
+            display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+            margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(23,21,15,.10);
+            font-size: 10.5px; letter-spacing: .02em; color: #8a7f66;
+        }
+        .cbp-src .f-ic { width: 12px; height: 12px; }
+        .cbp-src a { color: #96742a; text-decoration: underline; text-underline-offset: 2px; }
+        .cbp-src a:hover { color: #17150f; }
+        .dark .cbp-src, body.fija-night .cbp-src { border-top-color: rgba(255,255,255,.12); color: #9d9686; }
+        .dark .cbp-src a, body.fija-night .cbp-src a { color: #c8a24a; }
+        .dark .cbp-typing-tx, body.fija-night .cbp-typing-tx { color: #9d9686; }
         /* botones dentro de una respuesta: capsula, no rectangulo Tailwind */
         .cbp-b button.bg-fija-900, .cbp-b a.bg-fija-900 {
             background: #151310 !important; color: #e9cd92 !important;
@@ -3114,7 +3126,20 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
             border-radius: 14px 14px 4px 14px; padding: 10px 12px;
             font-size: 13px; line-height: 1.5;
         }
-        #chatbot-msgs .bot-dots i { background: #b5ab96; }
+        /* indicador de escritura: tres puntos vivos (antes el contenedor no tenia tamano) */
+        .bot-dots { display: inline-flex; align-items: center; gap: 4px; height: 14px; margin-left: 6px; vertical-align: middle; }
+        .bot-dots i {
+            display: block; width: 5px; height: 5px; border-radius: 50%;
+            background: #b5ab96; animation: cbpDot 1.15s infinite ease-in-out;
+        }
+        .bot-dots i:nth-child(2) { animation-delay: .16s; }
+        .bot-dots i:nth-child(3) { animation-delay: .32s; }
+        @keyframes cbpDot {
+            0%, 70%, 100% { opacity: .35; transform: translateY(0); }
+            35% { opacity: 1; transform: translateY(-3px); }
+        }
+        .dark .bot-dots i, body.fija-night .bot-dots i { background: #8f8877; }
+        @media (prefers-reduced-motion: reduce) { .bot-dots i { animation: none; opacity: .6; } }
         #chatbot-msgs table { border-collapse: collapse; }
         #chatbot-msgs table td { vertical-align: middle; }
 
@@ -6292,7 +6317,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                 { id: 'reviews', label: `Opiniones (${count})`, icon: 'fa-star' },
                 { id: 'qa', label: `Preguntas (${qa.length})`, icon: 'fa-circle-question' },
                 { id: 'price', label: 'Precio', icon: 'fa-chart-line' },
-                { id: 'shipping', label: 'Envío y recogida', icon: 'fa-truck-fast' },
+                { id: 'shipping', label: 'Recogida', icon: 'fa-location-dot' },
                 { id: 'protection', label: 'Protección y devoluciones', icon: 'fa-shield-heart' },
                 { id: 'seller', label: 'Vendedor', icon: 'fa-store' },
                 { id: 'compare', label: 'Comparar', icon: 'fa-code-compare' },
@@ -6321,7 +6346,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                             <tr class="border-b border-gray-100"><td class="px-3 py-2 bg-gray-50 font-medium text-gray-700">Vendedor</td><td class="px-3 py-2 text-gray-600">${escapeHtml(p.sellerName || 'FIJA')}</td></tr>
                             <tr class="border-b border-gray-100"><td class="px-3 py-2 bg-gray-50 font-medium text-gray-700">Categoría</td><td class="px-3 py-2 text-gray-600">${escapeHtml(p.category || '—')}</td></tr>
                             <tr class="border-b border-gray-100"><td class="px-3 py-2 bg-gray-50 font-medium text-gray-700">Estado</td><td class="px-3 py-2 text-gray-600">Nuevo</td></tr>
-                            <tr class="border-b border-gray-100"><td class="px-3 py-2 bg-gray-50 font-medium text-gray-700">Entrega</td><td class="px-3 py-2 text-gray-600">Click &amp; Collect en tienda</td></tr>
+                            <tr class="border-b border-gray-100"><td class="px-3 py-2 bg-gray-50 font-medium text-gray-700">Recogida</td><td class="px-3 py-2 text-gray-600">Click &amp; Collect en tienda</td></tr>
                             <tr><td class="px-3 py-2 bg-gray-50 font-medium text-gray-700">Referencia</td><td class="px-3 py-2 text-gray-600">${escapeHtml(p.sku || ('FIJA-' + String(p.id).slice(-6).toUpperCase()))}</td></tr>
                         </tbody></table>
                         <div class="mt-4 bg-fija-50 border border-fija-100 rounded-xl p-4 text-xs text-gray-600">
@@ -6360,13 +6385,13 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                     </div>
                 </div>`;
 
-            // --- Panel: envío ---
+            // --- Panel: recogida ---
             const shipPanel = `
                 <div class="max-w-3xl space-y-4">
                     <div class="border border-green-200 bg-green-50 rounded-xl p-4 flex items-start gap-3">
                         <i class="fa-solid fa-store text-green-600 text-xl mt-0.5"></i>
                         <div><p class="font-bold text-fija-900">Click &amp; Collect — Recogida en tienda</p>
-                        <p class="text-sm text-gray-600 mt-1">Gratis. Recoge en el punto del vendedor sin colas de envío.</p></div>
+                        <p class="text-sm text-gray-600 mt-1">Gratis. Recoges en el punto del vendedor, sin colas ni esperas.</p></div>
                     </div>
                     ${addr ? `<div class="border border-gray-200 rounded-xl p-4">
                         <p class="font-bold text-fija-900 mb-2"><i class="fa-solid fa-location-dot text-fija-gold mr-1"></i>Punto de recogida</p>
@@ -6466,7 +6491,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                         <button type="button" onclick="setPriceAlert('${p.id}', ${Math.round(effectivePrice(p) * 0.9 * 100) / 100})" class="bg-fija-900 hover:bg-fija-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Crear alerta de precio</button>
                     </div>
                     <div class="text-xs text-gray-500">
-                        <p class="mb-1"><i class="fa-solid fa-circle-info mr-1"></i>El precio incluye IVA. Los gastos de envío son 0 € (Click &amp; Collect).</p>
+                        <p class="mb-1"><i class="fa-solid fa-circle-info mr-1"></i>El precio incluye IVA. Sin gastos añadidos: la recogida en el punto es gratis.</p>
                         <p>Comisión de la plataforma: 4,7% — la asume FIJA en las ofertas, el vendedor recibe el 100% de su precio.</p>
                     </div>
                 </div>`;
@@ -7933,7 +7958,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
         };
         // ---------- 13. AYUDA / FAQ ----------
         const FAQ = {
-            envio: { title: 'Recogida y entrega', items: [['¿Cómo funciona el Click & Collect?', 'Reservas online y recoges en el punto del vendedor sin coste de envío. Te mostramos el mapa interactivo en la pasarela de pago.'], ['¿Cuánto tarda en estar listo?', 'Unas 2 horas desde la confirmación del pago. Recibirás un QR para mostrar en la recogida.'], ['¿Puedo recoger en otro punto?', 'No, cada vendedor tiene su punto de recogida asociado, visible en la ficha del producto.']] },
+            envio: { title: 'Recogida Click & Collect', items: [['¿Cómo funciona el Click & Collect?', 'Reservas online y recoges en el punto del vendedor sin ningún coste añadido. Te mostramos el mapa interactivo en la pasarela de pago.'], ['¿Cuánto tarda en estar listo?', 'Unas 2 horas desde la confirmación del pago. Recibirás un QR para mostrar en la recogida.'], ['¿Puedo recoger en otro punto?', 'No, cada vendedor tiene su punto de recogida asociado, visible en la ficha del producto.']] },
             pagos: { title: 'Métodos de pago', items: [['¿Qué métodos aceptáis?', 'Tarjeta, PayPal, Bizum, efectivo en la recogida y transferencia bancaria.'], ['¿Es seguro pagar?', 'Es una demo: no se procesa ningún cobro real. En producción se integraría una pasarela con cifrado TLS.'], ['¿Los descuentos me los quedo yo?', 'Sí. FIJA asume el descuento y cobra su 4,7% de comisión sobre el precio marcado.']] },
             devoluciones: { title: 'Devoluciones', items: [['¿Cuánto tiempo tengo?', '30 días naturales desde la recogida del pedido.'], ['¿Cómo solicito una devolución?', 'Ve a Mi Cuenta → pestaña Devoluciones y pulsa "Solicitar devolución".'], ['¿Se devuelve el dinero?', 'Sí, en un máximo de 7 días por el mismo método de pago.']] },
             vendedores: { title: 'Vendedores verificados', items: [['¿Cómo me verifico?', 'Regístrate como vendedor con CIF/IVA y dirección. El admin aprueba tu solicitud.'], ['¿Qué comisión cobráis?', 'El 4,7% del precio marcado por venta.'], ['¿Puedo gestionar mis productos?', 'Sí, desde el Área Vendedores: altas, edición, stock, fotos y vídeos.']] }
@@ -8309,7 +8334,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             const rows = list.map(([code, c]) => {
                 const pct = Math.round(Number(c.value) || 0);
                 const used = (typeof isCouponUsed === 'function' && isCouponUsed(code));
-                return `<div class="flex items-center justify-between gap-2 mt-1 bg-gray-50 rounded-lg px-2 py-1.5"><span><b class="font-mono text-[12px]">${escapeHtml(code)}</b> · ${c.type === 'pct' ? '-' + pct + '%' : 'envío gratis'}${used ? ' <span class="text-[10px] text-gray-400">(usado)</span>' : ''}</span><button type="button" onclick="applyCoupon('${escapeHtml(code)}')" class="text-[11px] bg-fija-900 text-white px-2 py-1 rounded-md shrink-0">Aplicar</button></div>`;
+                return `<div class="flex items-center justify-between gap-2 mt-1 bg-gray-50 rounded-lg px-2 py-1.5"><span><b class="font-mono text-[12px]">${escapeHtml(code)}</b> · ${c.type === 'pct' ? '-' + pct + '%' : 'recogida gratis'}${used ? ' <span class="text-[10px] text-gray-400">(usado)</span>' : ''}</span><button type="button" onclick="applyCoupon('${escapeHtml(code)}')" class="text-[11px] bg-fija-900 text-white px-2 py-1 rounded-md shrink-0">Aplicar</button></div>`;
             }).join('');
             return { html: `<b>Cupones disponibles</b>${rows}<div class="mt-1.5 text-[11px] text-gray-500">Se aplican en la cesta. Un uso por cuenta.</div>`, chips: ['Ir a la cesta', 'Ofertas del día'] };
         }
@@ -8518,7 +8543,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 chips: ['Rastrear pedido', 'Contactar soporte']
             }));
             add('pickup', botScore(tokens, ['recogida', 'click', 'collect', 'plazo', 'tarda', 'punto']), () => ({
-                html: '<b>Click &amp; Collect</b><br>Compras online y recoges <b>gratis</b> en el punto del vendedor. Te avisamos cuando esté listo (normalmente <b>24–48 h</b>) y tienes <b>7 días</b> para retirarlo con tu código QR. No hay envío a domicilio.',
+                html: '<b>Click &amp; Collect</b><br>Compras online y recoges <b>gratis</b> en el punto del vendedor. Te avisamos cuando esté listo (normalmente en <b>2 h</b>) y tienes <b>7 días</b> para retirarlo con tu código QR. Es el único modo de entrega: <b>no hay reparto a domicilio</b>.',
                 chips: ['Rastrear pedido', 'Puntos de recogida']
             }));
             add('payment', botScore(tokens, ['pago', 'factura', 'bizum', 'tarjeta']), () => ({
@@ -8530,7 +8555,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 chips: ['Rastrear pedido', 'Contactar soporte']
             }));
             add('shipping', botScore(tokens, ['envio', 'domicilio', 'mensajeria', 'enviar']), () => ({
-                html: 'En FIJA <b>no hay envío a domicilio</b>: es 100% Click &amp; Collect. Así el precio baja y el producto no viaja. Recoges en el punto del vendedor con tu QR.',
+                html: 'En FIJA <b>todo es Click &amp; Collect</b>: no hay reparto a domicilio. Así el precio baja y el producto no viaja. Recoges en el punto del vendedor con tu QR.',
                 chips: ['Recogida', 'Puntos de recogida']
             }));
             add('seller', botScore(tokens, ['vender', 'vendedor', 'comision', 'alta']), () => ({
@@ -8557,6 +8582,24 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 html: '¡A mandar! Si necesitas algo más, aquí estoy. <i class="fa-solid fa-hand-peace" style="color:#f5b301"></i>',
                 chips: ['Ofertas del día', 'Buscar producto']
             }));
+            // Cuentas sencillas: se resuelven aquí, sin depender de la IA ni de internet
+            const calcExpr = t.replace(/\b(cuanto|cuanta|es|son|vale|da|seria|sale|de|del|el|la|los|las|calcula|calculame|resuelve)\b/g, ' ')
+                .replace(/([0-9])\s*[x\u00d7]\s*([0-9])/g, '$1*$2')
+                .replace(/\bpor\b/g, '*').replace(/\bentre\b/g, '/').replace(/\bmas\b/g, '+').replace(/\bmenos\b/g, '-')
+                .replace(/,/g, '.').replace(/\s+/g, '');
+            if (/^[0-9+\-*/().]+$/.test(calcExpr) && /[0-9]/.test(calcExpr) && /[+\-*/]/.test(calcExpr)) {
+                try {
+                    const val = Function('"use strict";return (' + calcExpr + ')')();
+                    if (isFinite(val)) add('calc', 1.45, () => ({
+                        html: '<b>' + escapeHtml(calcExpr.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ')) + '</b> = <b>' + Number(Number(val).toFixed(6)).toLocaleString('es-ES') + '</b>',
+                        chips: ['Ofertas del día', 'Buscar producto', 'Rastrear pedido']
+                    }));
+                } catch (e) { }
+            }
+            if (/^(adios|hasta luego|hasta pronto|nos vemos|chao|ciao|buenas noches|hasta manana)\b/.test(t) && tokens.length <= 4) add('bye', 1.5, () => ({
+                html: '¡Hasta luego! Aquí estaré para lo que necesites. Recuerda que recoges tu pedido en el punto del vendedor con tu <b>código QR</b>, sin coste añadido.',
+                chips: ['Ofertas del día', 'Buscar producto']
+            }));
             intents.sort((a, b) => b.score - a.score);
             const top = intents[0];
             // FAQ propias del dueño (Ajustes → «Respuestas propias»): máxima prioridad
@@ -8574,7 +8617,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             if (asksAbout && !prodHits.length) {
                 BOT.ctx.lastIntent = 'about';
                 return {
-                    html: '<b>Cómo funciona FIJA</b><br>1. <b>Busca</b> el producto (o pídemelo y lo busco yo).<br>2. <b>Paga</b> online con tarjeta, Bizum o PayPal.<br>3. El vendedor lo prepara y te avisamos: listo en <b>24–48 h</b>.<br>4. <b>Recoge gratis</b> en su punto con tu <b>código QR</b>; tienes <b>7 días</b>.<br><br>No hay envío a domicilio (por eso los precios son más bajos). Devoluciones en <b>30 días</b> y <b>2 años</b> de garantía.',
+                    html: '<b>Cómo funciona FIJA</b><br>1. <b>Busca</b> el producto (o pídemelo y lo busco yo).<br>2. <b>Paga</b> online con tarjeta, Bizum o PayPal.<br>3. El vendedor lo prepara y te avisamos: listo en <b>2 h</b>.<br>4. <b>Recoge gratis</b> en su punto con tu <b>código QR</b>; tienes <b>7 días</b>.<br><br>Sin reparto a domicilio (por eso los precios son más bajos). Devoluciones en <b>30 días</b> y <b>2 años</b> de garantía.',
                     chips: ['Buscar producto', 'Ofertas del día', 'Puntos de recogida'],
                     score: 1.7
                 };
@@ -8669,7 +8712,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             };
         }
         window.botAiCfg = botAiCfg;
-        function botAiSystem(q) {
+        function botAiSystem(q, web) {
             const s = storeSettings() || {};
             const faq = botFaqText();
             const rel = (window.__botAiProducts || []).slice(0, 8);
@@ -8688,8 +8731,8 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                     : 'MODO TIENDA: solo hablas de FIJA (productos, pedidos, pagos, recogida, devoluciones, cuenta y vendedores). Si la pregunta es de otro tema, NO la contestes: di en una sola frase que solo puedes ayudar con temas de la tienda y ofrece lo que sí puedes resolver.',
                 '',
                 'DATOS DE LA TIENDA',
-                '- Recogida gratis en el punto del vendedor, listo en 24-48 h, 7 días para retirar con código QR.',
-                '- No hay envío a domicilio. Pagos: tarjeta, Bizum, PayPal. Devoluciones: 30 días, reembolso 24-48 h. Garantía legal 2 años.',
+                '- Recogida gratis en el punto del vendedor, listo en 2 h, 7 días para retirar con código QR.',
+                '- Modelo 100% Click & Collect: no hay reparto a domicilio, nunca se cobra nada por la recogida. Pagos: tarjeta, Bizum, PayPal. Devoluciones: 30 días, reembolso 24-48 h. Garantía legal 2 años.',
                 '- Comisión de vendedor 4,7%. Soporte: ' + faq.mail + ' · WhatsApp ' + faq.wa + ' · L-S 9:00-21:00.',
                 '- Categorías: ' + (cats.join(', ') || 'sin datos') + '.',
                 '',
@@ -8702,10 +8745,13 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 'PEDIDOS DEL USUARIO',
                 ordLines || '- el usuario no tiene pedidos o no ha iniciado sesión',
                 '',
+                web ? ['LO QUE HE ENCONTRADO EN INTERNET',
+                    '- ' + web.title + ' (' + web.source + '): ' + web.extract,
+                    'Usa estos datos como fuente principal del tema, no los contradigas y cierra la respuesta con «Fuente: ' + web.source + '».'].join('\n') : '',
                 'El motor local ya ha intentado responder y no ha bastado. Responde solo a lo que se pregunta, sin repetir el saludo.',
                 '',
                 'EJEMPLOS DE ESTILO',
-                'P: ¿Tenéis envío a domicilio? → «No: en FIJA es todo Click & Collect. Pagas online y recoges gratis en el punto del vendedor en 24-48 h, con tu código QR.»',
+                'P: ¿Hacéis envíos a domicilio? → «En FIJA no hay reparto: todo es Click & Collect. Pagas online y recoges gratis en el punto del vendedor en 2 h, con tu código QR.»',
                 'P: Busco algo para el móvil por menos de 20 → «Te encaja **[nombre del listado]** por **[precio]**. ¿Quieres que te enseñe otra opción más barata?» (1-2 productos, con nombre y precio exactos del listado)',
                 'P: ¿Puedo devolverlo? → «Sí, 30 días desde la recogida en su embalaje original; el reembolso sale en 24-48 h.»',
                 cfg_extra_placeholder()
@@ -8719,13 +8765,13 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             out = out.replace(/^[-·]\s?/gm, '· ');
             return out;
         }
-        async function botAiAsk(q) {
+        async function botAiAsk(q, web) {
             const cfg = botAiCfg();
             if (!cfg.enabled) return null;
             window.__botAiProducts = botSearch(q, { limit: 8 });
             if (!window.__botAiProducts.length) window.__botAiProducts = botDealTop(8);
             if (!window.__botAiProducts.length) window.__botAiProducts = (state.products || []).slice(0, 8);
-            const msgs = [{ role: 'system', content: botAiSystem(q) }]
+            const msgs = [{ role: 'system', content: botAiSystem(q, web) }]
                 .concat(BOT.ctx.turns.slice(-8).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 500) })))
                 .concat([{ role: 'user', content: String(q).slice(0, 600) }]);
             const ctrl = new AbortController();
@@ -8780,10 +8826,91 @@ create policy "escritura publica" on fija_data for all using (true) with check (
         // Si el dueño no ha configurado API Key, el modo abierto usa un modelo público
         // compatible con OpenAI para poder contestar cualquier pregunta. Si falla, el
         // asistente cae en sus respuestas locales sin romperse.
+        // --- Búsqueda en internet (solo modo abierto) ---
+        // Sin servidor propio ni claves: se consulta la API abierta de Wikipedia
+        // (español primero, inglés como respaldo), que permite CORS desde el navegador.
+        // El texto encontrado se pasa como contexto a la IA; si la IA no está
+        // disponible, se responde directamente con la fuente citada.
+        var BOT_WEB_CACHE = {};
+        var BOT_WEB_STOP = /\b(quien|quién|que|qué|como|cómo|cuando|cuándo|donde|dónde|cual|cuál|cuanto|cuánto|cuanta|cuánta|porque|por qué|para qué|hay|existe|existen|es|son|fue|fueron|era|eran|esta|está|estan|están|tiene|tienen|puede|pueden|sabes|dime|dame|cuentame|cuéntame|explica|significa|hace|hizo|hacen)\b/g;
+        var BOT_WEB_STOP2 = /\b(el|la|los|las|un|una|unos|unas|de|del|en|y|o|a|al|con|por|se|su|sus|mi|me|te|lo|le|muy|mas|más)\b/g;
+        function botWebEnabled() { var st = storeSettings() || {}; return st.chatWebSearch !== false; }
+        // No tiene sentido salir a buscar a internet un saludo, un gracias o una cuenta
+        function botWebSkip(q) {
+            var n = botNorm(q).replace(/[^a-z0-9\s+\-*/x\u00d7\u00f7().,%]/g, ' ').replace(/\s+/g, ' ').trim();
+            if (n.length < 3 || !/[a-z]/.test(n)) return true;
+            var calc = n.replace(/\b(cuanto|cuanta|es|son|vale|da|seria|sale|de|del|el|la|los|las|por|entre|mas|menos|dividido|multiplicado|calcula|calculame|resuelve|sumale|restale)\b/g, ' ')
+                .replace(/\s+/g, ' ').trim();
+            if (/[0-9]/.test(calc) && /[+\-*/x\u00d7\u00f7]/.test(calc) && /^[0-9\s+\-*/x\u00d7\u00f7().,%]+$/.test(calc)) return true;
+            if (n.split(' ').length <= 4 && /^(hola|buenas|buenos dias|buenas tardes|buenas noches|que tal|hey|gracias|muchas gracias|mil gracias|adios|hasta luego|hasta pronto|nos vemos|ok|okey|vale|si|no|perfecto|genial|guay|de acuerdo|entendido|claro|por favor)\b/.test(n)) return true;
+            return false;
+        }
+        function botWebQuery(q) {
+            var t = String(q || '').replace(/[¿?¡!.,;:"'()]/g, ' ').toLowerCase();
+            t = t.replace(BOT_WEB_STOP, ' ').replace(BOT_WEB_STOP2, ' ');
+            return t.replace(/\s+/g, ' ').trim();
+        }
+        function botWebFetchJSON(url, ms) {
+            var ctrl = new AbortController();
+            var tmr = setTimeout(function () { ctrl.abort(); }, ms || 7000);
+            return fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .catch(function (e) { console.warn('chatbot web:', e && e.message); return null; })
+                .then(function (d) { clearTimeout(tmr); return d; });
+        }
+        async function botWebLookup(q) {
+            if (!botWebEnabled() || botWebSkip(q)) return null;
+            var key = botNorm(q);
+            var hit = BOT_WEB_CACHE[key];
+            if (hit && (Date.now() - hit.t) < 600000) return hit.v;
+            var terms = [botWebQuery(q), String(q).replace(/[¿?¡!]/g, '').trim()]
+                .filter(function (t, i, a) { return t && a.indexOf(t) === i; });
+            var out = null;
+            for (var i = 0; i < terms.length && !out; i++) {
+                for (var li = 0; li < 2 && !out; li++) {
+                    var lang = li === 0 ? 'es' : 'en';
+                    var url = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&origin=*'
+                        + '&generator=search&gsrnamespace=0&gsrlimit=2&redirects=1'
+                        + '&gsrsearch=' + encodeURIComponent(terms[i])
+                        + '&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exlimit=2';
+                    var d = await botWebFetchJSON(url, 7000);
+                    var pages = d && d.query && d.query.pages ? d.query.pages : null;
+                    if (!pages) continue;
+                    var list = Object.keys(pages).map(function (k) { return pages[k]; })
+                        .filter(function (pg) { return pg && pg.extract && pg.extract.length > 80; })
+                        .sort(function (a, b) { return String(b.extract).length - String(a.extract).length; });
+                    if (!list.length) continue;
+                    var pg = list[0];
+                    out = {
+                        title: pg.title,
+                        extract: String(pg.extract).replace(/\s+/g, ' ').slice(0, 900),
+                        url: pg.fullurl || ('https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(pg.title)),
+                        source: lang === 'en' ? 'Wikipedia (en)' : 'Wikipedia'
+                    };
+                }
+            }
+            BOT_WEB_CACHE[key] = { t: Date.now(), v: out };
+            return out;
+        }
+        // Respuesta directa desde la fuente, sin IA (por si el modelo no contesta)
+        function botWebAnswer(web) {
+            var txt = String(web.extract || '').replace(/\s+/g, ' ').trim();
+            if (txt.length > 560) {
+                var cut = txt.slice(0, 560);
+                var dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.\u00a0'));
+                cut = dot > 120 ? cut.slice(0, dot + 1) : cut;
+                txt = cut + '…';
+            }
+            return '<b>' + escapeHtml(web.title) + '</b><br>' + escapeHtml(txt)
+                + '<div class="cbp-src"><svg class="f-ic" aria-hidden="true"><use href="#i-globe"/></svg>'
+                + 'Fuente: ' + escapeHtml(web.source)
+                + ' · <a href="' + escapeHtml(web.url) + '" target="_blank" rel="noopener noreferrer">ver artículo</a></div>';
+        }
+
         var BOT_FREE_ENDPOINT = 'https://text.pollinations.ai/openai';
-        async function botAiAskFree(q) {
+        async function botAiAskFree(q, web) {
             if (!botAiCfg().open) return null;
-            const msgs = [{ role: 'system', content: botAiSystem(q) }]
+            const msgs = [{ role: 'system', content: botAiSystem(q, web) }]
                 .concat(BOT.ctx.turns.slice(-6).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 400) })))
                 .concat([{ role: 'user', content: String(q).slice(0, 600) }]);
             const ctrl = new AbortController();
@@ -8827,20 +8954,29 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 };
             }
             if (local.score < 0.85 || searchHijack) {
-                // 1) modelo del dueño (si hay clave): contexto real de la tienda
-                let ai = cfg.enabled ? await botAiAsk(q) : null;
+                // 0) modo abierto y pregunta ajena a la tienda: se busca en internet
+                let web = null;
+                if (cfg.open && botWebEnabled() && !botWebSkip(q) && !botIsAboutCatalog(q)) {
+                    botTyping(true, 'Buscando en internet…');
+                    try { web = await botWebLookup(q); } catch (e) { web = null; }
+                    botTyping(true, '');
+                }
+                // 1) modelo del dueño (si hay clave): contexto real de la tienda + web
+                let ai = cfg.enabled ? await botAiAsk(q, web) : null;
                 // 2) modo abierto: respaldo público sin clave para cualquier pregunta
-                if (!ai && cfg.open) ai = await botAiAskFree(q);
+                if (!ai && cfg.open) ai = await botAiAskFree(q, web);
+                // 3) sin IA pero con datos de internet: se contesta con la fuente
+                if (!ai && web) ai = botWebAnswer(web);
                 if (ai) {
                     html = ai;
                     // Si la IA responde a algo que no iba de productos, no dejes chips de búsqueda
                     if (searchHijack || local.score < 0.4) chips = ['Ofertas del día', 'Rastrear pedido', 'Buscar producto'];
                     // ...ni dejes productos "fantasma" para los seguimientos («el más barato»)
                     if (searchHijack) BOT.ctx.lastProducts = [];
-                } else if (cfg.open && local.score < 0.4) {
-                    // Modo abierto pero sin servicio de IA disponible: no disimulamos con una
-                    // lista de productos, decimos la verdad y ofrecemos lo que sí sabemos hacer.
-                    html = 'Ahora mismo no puedo consultar eso (el servicio de respuestas no responde). <b>Sí puedo</b> buscarte productos, decirte las ofertas del día, rastrear un pedido, darte la hora o el tiempo, o pasarte con una persona.';
+                } else if (cfg.open && (searchHijack || local.score < 0.4 || !botIsAboutCatalog(q))) {
+                    // Modo abierto pero sin IA ni datos de internet: no disimulamos con una
+                    // respuesta de la tienda que no viene a cuento ni con una lista de productos.
+                    html = 'No he podido consultar eso ahora mismo (ni el servicio de respuestas ni la búsqueda en internet han contestado). <b>Sí puedo</b> buscarte productos, decirte las ofertas del día, rastrear un pedido, darte la hora o el tiempo, o pasarte con una persona.';
                     chips = ['Ofertas del día', 'Rastrear pedido', 'Contactar soporte'];
                 }
             }
@@ -8860,12 +8996,13 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 const st = document.getElementById('chatbot-status');
                 const cfg = botAiCfg();
                 if (st) st.innerHTML = cfg.open
-                    ? '<svg class="f-ic" aria-hidden="true"><use href="#i-spark"/></svg> Modo abierto · cualquier pregunta'
+                    ? '<svg class="f-ic" aria-hidden="true"><use href="#i-spark"/></svg> '
+                        + (botWebEnabled() ? 'Modo abierto · busco en internet' : 'Modo abierto · cualquier pregunta')
                     : '<svg class="f-ic" aria-hidden="true"><use href="#i-bag"/></svg> Solo temas de la tienda';
                 renderChatChips();
                 if (!document.getElementById('chatbot-msgs').children.length) {
                     botPush('bot', '¡Hola! Soy el asistente de FIJA. Puedo <b>buscar productos</b>, decirte las <b>ofertas del día</b>, <b>rastrear tu pedido</b>, comparar precios, <b>decirte la hora, el día o el tiempo que hace</b> o abrir una incidencia para soporte.'
-                        + (cfg.open ? ' Y si tienes cualquier otra duda (de lo que sea), pregúntamela sin problema.' : '') + ' ¿Qué necesitas?');
+                        + (cfg.open ? (botWebEnabled() ? ' Y si es de otro tema (historia, ciencia, cocina, lo que sea) lo busco en internet y te digo la fuente.' : ' Y si tienes cualquier otra duda, pregúntamela sin problema.') : '') + ' ¿Qué necesitas?');
                 }
                 setTimeout(() => { try { document.getElementById('chatbot-input').focus(); } catch (e) {} }, 150);
             }
@@ -8879,7 +9016,9 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             if (who === 'typing') {
                 el.id = 'chatbot-typing';
                 el.className = 'flex items-start gap-2';
-                el.innerHTML = '<div class="cbp-b"><span class="bot-dots"><i></i><i></i><i></i></span></div>';
+                el.innerHTML = '<div class="cbp-b">'
+                    + (html ? '<span class="cbp-typing-tx">' + escapeHtml(html) + '</span>' : '')
+                    + '<span class="bot-dots"><i></i><i></i><i></i></span></div>';
                 box.appendChild(el); box.scrollTop = box.scrollHeight; return;
             }
             el.className = who === 'bot' ? 'flex items-start gap-2' : 'flex justify-end';
@@ -8888,9 +9027,12 @@ create policy "escritura publica" on fija_data for all using (true) with check (
                 : `<div class="cbp-u">${html}</div>`;
             box.appendChild(el); box.scrollTop = box.scrollHeight;
         }
-        function botTyping(on) {
-            if (on) { if (!document.getElementById('chatbot-typing')) botPush('typing', ''); }
-            else { const el = document.getElementById('chatbot-typing'); if (el) el.remove(); }
+        function botTyping(on, label) {
+            const old = document.getElementById('chatbot-typing');
+            if (on) {
+                if (old) old.remove();
+                botPush('typing', label || '');
+            } else if (old) { old.remove(); }
         }
         function renderChatChips(list) {
             const box = document.getElementById('chatbot-chips'); if (!box) return;
@@ -9103,7 +9245,7 @@ create policy "escritura publica" on fija_data for all using (true) with check (
             '· Novedades y productos recién llegados',
             '· Cupones exclusivos para suscriptores',
             '',
-            'Y recuerda: con Click & Collect reservas online y recoges en tienda en 24-48 h, sin coste de envío.',
+            'Y recuerda: con Click & Collect reservas online y recoges en tienda en 2 h, sin coste añadido.',
             '',
             'Tu correo registrado es {{email}}.'
         ].join('\n');
@@ -10041,7 +10183,7 @@ Recibes este correo porque compraste en ${escapeHtml(store)} con la cuenta ${esc
         // ---------- 34. RUEDA DE LA SUERTE ----------
         const WHEEL_PRIZES = [
             { label: '10% dto.', type: 'pct', value: 10 }, { label: '5 € dto.', type: 'amt', value: 5 },
-            { label: '15% dto.', type: 'pct', value: 15 }, { label: 'Envío prior.', type: 'ship', value: 0 },
+            { label: '15% dto.', type: 'pct', value: 15 }, { label: 'Recogida prioritaria', type: 'ship', value: 0 },
             { label: '20% dto.', type: 'pct', value: 20 }, { label: '2 € dto.', type: 'amt', value: 2 },
             { label: '10% dto.', type: 'pct', value: 10 }, { label: '¡Sin premio!', type: 'none', value: 0 }
         ];
@@ -10069,7 +10211,7 @@ Recibes este correo porque compraste en ${escapeHtml(store)} con la cuenta ${esc
             setTimeout(() => {
                 localStorage.setItem('fija_wheel_spins', String(Number(localStorage.getItem('fija_wheel_spins') || 0) + 1));
                 const pr = WHEEL_PRIZES[idx];
-                const code = pr.type === 'pct' ? 'FIJA' + pr.value : pr.type === 'amt' ? 'FIJA' + pr.value : 'ENVIOGRATIS';
+                const code = pr.type === 'pct' ? 'FIJA' + pr.value : pr.type === 'amt' ? 'FIJA' + pr.value : 'RECOGIDA';
                 showGenericModal('¡Ha Girado la Rueda!', `<div class="text-center">
                     <i class="fa-solid fa-trophy text-fija-gold text-5xl mb-4 block"></i>
                     <p class="text-2xl font-black text-fija-900 mb-2">${pr.label}</p>
@@ -11087,7 +11229,7 @@ const FIJA_THEMES = {
         window.openCompareSimpler = (productId) => {
             const p = state.products.find(x => x.id === productId); if (!p) return;
             const others = state.products.filter(x => x.id !== p.id && x.category === p.category).slice(0, 3);
-            const rows = ['Precio', 'Valoración', 'Vendedor', 'Stock', 'Entrega'];
+            const rows = ['Precio', 'Valoración', 'Vendedor', 'Stock', 'Recogida'];
             showGenericModal('Comparar ' + truncate(p.title, 24), `
                 <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="border-b border-fija-900">
                     <th></th><th class="text-left p-2">${escapeHtml(p.title)}</th>${others.map(x => `<th class="text-left p-2">${escapeHtml(x.title)}</th>`).join('')}</tr></thead><tbody>
@@ -11179,7 +11321,7 @@ const FIJA_THEMES = {
             <div class="space-y-3 text-sm">
                 <div class="flex gap-3"><i class="fa-solid fa-store text-fija-gold text-xl"></i><div><p class="font-semibold">Punto del vendedor</p><p class="text-gray-600">Recoges en el punto físico del vendedor. El mapa interactivo aparece en la pasarela de pago.</p></div></div>
                 <div class="flex gap-3"><i class="fa-solid fa-clock text-fija-gold text-xl"></i><div><p class="font-semibold">2 horas de preparación</p><p class="text-gray-600">Desde que se confirma el pago hasta que puedes recoger.</p></div></div>
-                <div class="flex gap-3"><i class="fa-solid fa-euro text-fija-gold text-xl"></i><div><p class="font-semibold">Gratis siempre</p><p class="text-gray-600">No cobramos gastos de envío en todo el marketplace.</p></div></div>
+                <div class="flex gap-3"><i class="fa-solid fa-euro text-fija-gold text-xl"></i><div><p class="font-semibold">Gratis siempre</p><p class="text-gray-600">La recogida en el punto del vendedor es siempre gratis.</p></div></div>
                 <div class="flex gap-3"><i class="fa-solid fa-rotate-left text-fija-gold text-xl"></i><div><p class="font-semibold">30 días para devolver</p><p class="text-gray-600">Devoluciones en el mismo punto de recogida.</p></div></div></div>`);
         window.openPaymentInfo = () => showGenericModal('Métodos de pago', `
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${PAYMENT_METHODS.map(m => `
@@ -11594,7 +11736,7 @@ const FIJA_THEMES = {
         window.openLegalMenu = () => showGenericModal('Legal y políticas', `
             <div class="space-y-2">
                 ${[['fa-file-contract', 'Términos y condiciones', 'openTerms()'], ['fa-user-lock', 'Política de privacidad', 'openPrivacyPolicy()'],
-                   ['fa-cookie', 'Cookies', 'openCookiePolicy()'], ['fa-percentage', 'Comisión y envíos', 'openCommissionInfo()'],
+                   ['fa-cookie', 'Cookies', 'openCookiePolicy()'], ['fa-percentage', 'Comisión y recogida', 'openCommissionInfo()'],
                    ['fa-circle-info', 'Novedades', 'openChangelog()'], ['fa-comment', 'Enviar opinión', 'openFeedback()']]
                 .map(([i, l, a]) => `<button type="button" onclick="closeModal('generic-modal'); ${a}" class="w-full text-left f-card f-card-hover px-4 py-3 flex items-center gap-3">
                     <i class="fa-solid ${i} text-fija-gold"></i><span class="text-sm font-medium">${l}</span></button>`).join('')}</div>`);
@@ -12064,7 +12206,7 @@ const FIJA_THEMES = {
             <button type="button" onclick="closeModal('generic-modal'); saveCartNote(document.getElementById('cart-note').value)" class="f-btn f-btn-gold w-full mt-3">Guardar nota</button>`);
         window.saveCartNote = (v) => { localStorage.setItem('fija_cartNote', v || ''); showToast('Nota guardada'); };
         window.openCartTaxes = () => showGenericModal('Precios y comisiones', `<div class="space-y-2 text-sm text-gray-600">
-            <p>• Todos los precios mostrados ya incluyen IVA.</p><p>• FIJA no cobra envío: la recogida en tienda es siempre gratuita.</p>
+            <p>• Todos los precios mostrados ya incluyen IVA.</p><p>• La recogida en el punto del vendedor es siempre gratuita.</p>
             <p>• Cada venta de una tienda apoya una comisión del ${fmtPercent(COMMISSION_RATE * 100, 1)}.</p>
             <p>• Los descuentos de la plataforma los asume FIJA: la tienda cobra el precio marcado.</p></div>`);
         window.openCartByCategory = () => { const groups = groupBy(state.cart, i => i.product.category || 'Otros');
@@ -12102,7 +12244,7 @@ const FIJA_THEMES = {
         window.openProductShippingSim = () => showGenericModal('Recogida Click & Collect', `<div class="space-y-3 text-sm">
             <div class="flex gap-3"><i class="fa-solid fa-store text-yellow-600 mt-1"></i><div><p class="font-semibold">Recogida en el punto del vendedor</p><p class="text-gray-500">El punto exacto aparece al confirmar el pago.</p></div></div>
             <div class="flex gap-3"><i class="fa-solid fa-clock text-yellow-600 mt-1"></i><div><p class="font-semibold">Listo en 2 horas</p><p class="text-gray-500">Horario de recogida de 9:00 a 21:00.</p></div></div>
-            <div class="flex gap-3"><i class="fa-solid fa-box text-yellow-600 mt-1"></i><div><p class="font-semibold">Sin envíos</p><p class="text-gray-500">FIJA no ofrece envío: la recogida es siempre presencial.</p></div></div></div>`);
+            <div class="flex gap-3"><i class="fa-solid fa-box text-yellow-600 mt-1"></i><div><p class="font-semibold">Solo recogida</p><p class="text-gray-500">Todo se recoge en persona en el punto del vendedor.</p></div></div></div>`);
         window.openProductVideoInfo = () => { const p = state.products.find(x => x.id === window._pdId); if (!p) return;
             showGenericModal('Vídeo del producto', `<p class="text-sm text-gray-600">${p.videoUrl ? 'Este producto tiene vídeo comprimido al 90% paraAHORRAR espacio sin perder calidad.' : 'Este producto todavía no tiene vídeo.'}</p>`); };
         window.flagProduct = (pid, reason) => { const id = pid || window._pdId; const p = state.products.find(x => x.id === id) || {}; openReportModal('product', id, p.title || ''); };
@@ -12158,7 +12300,7 @@ const FIJA_THEMES = {
         window.openBuyBoxDetails = () => { const p = state.products.find(x => x.id === window._pdId); if (!p) return;
             showGenericModal('Detalle del precio', `<div class="space-y-2 text-sm">
                 <div class="flex justify-between"><span class="text-gray-600">Precio del producto</span><span class="font-semibold">${fmtMoney(effectivePrice(p))}</span></div>
-                <div class="flex justify-between"><span class="text-gray-600">Envío (Click & Collect)</span><span class="font-semibold text-green-600">Gratis</span></div>
+                <div class="flex justify-between"><span class="text-gray-600">Recogida Click &amp; Collect</span><span class="font-semibold text-green-600">Gratis</span></div>
                 <div class="flex justify-between"><span class="text-gray-600">Comisión de la tienda (${fmtPercent(COMMISSION_RATE * 100, 1)})</span><span class="text-gray-500">la asume el vendedor</span></div>
                 <div class="flex justify-between border-t pt-2 font-bold"><span>Total</span><span>${fmtMoney(effectivePrice(p))}</span></div>
                 <p class="text-[11px] text-gray-500 pt-1">El descuento de FIJA lo asume la plataforma: el vendedor cobra ${fmtMoney(effectivePrice(p))}.</p></div>`); };
@@ -12489,7 +12631,7 @@ const FIJA_THEMES = {
         window.openRoadmap = () => showGenericModal('Lo que viene', `<div class="space-y-1 text-sm text-gray-600">
             <p>• Más puntos de recogida en la ciudad.</p><p>• Pago fraccionado para compras grandes.</p>
             <p>• Avisos de bajada de precio en el navegador.</p><p>• API para tiendas con muchas referencias.</p>
-            <p>• Envíos dentro del punto de recogida con parking propio.</p></div>`);
+            <p>• Acceso al punto de recogida con parking propio.</p></div>`);
         window.askToRate = () => { localStorage.setItem('fija_askRate', '1'); showToast('Te lo recordaremos en tu próxima visita'); };
         window.openNpsSurvey = () => showGenericModal('¿Recomendarías FIJA?', `<div class="text-center space-y-3">
             <p class="text-sm text-gray-600">Del 0 al 10, ¿qué tan probable es que recomiendes FIJA a un amigo?</p>
@@ -14258,7 +14400,7 @@ Object.assign(INFO_PAGES, {
       <h2 class="text-lg font-bold text-fija-900 mt-4">3. Compras, precios y disponibilidad</h2>
       <p>Los precios se muestran en euros (IVA incluido salvo indicación contraria). La disponibilidad es orientativa y se confirma al pagar. FIJA puede mostrar un descuento «Oferta FIJA» que asume la propia plataforma, sin que ello reduzca lo que cobra el vendedor.</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">4. Click &amp; Collect</h2>
-      <p>FIJA no realiza envíos a domicilio. Tras el pago recibirás un <strong>código QR de recogida</strong> que deberás mostrar en el punto del vendedor para retirar tu compra dentro de su horario.</p>
+      <p>FIJA no realiza reparto a domicilio: todo se recoge en el punto del vendedor. Tras el pago recibirás un <strong>código QR de recogida</strong> que deberás mostrar en el punto del vendedor para retirar tu compra dentro de su horario.</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">5. Pagos y seguridad</h2>
       <p>Las transacciones se procesan de forma cifrada. FIJA nunca comparte tus datos de tarjeta con los vendedores. El cargo se libera al vendedor tras confirmarse la recogida.</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">6. Devoluciones y reembolsos</h2>
@@ -14355,7 +14497,7 @@ Object.assign(INFO_PAGES, {
       <h2 class="text-lg font-bold text-fija-900 mt-4">Facturación</h2>
       <p>Recibirás un desglose de comisiones en cada pago y podrás descargar tus facturas desde el Área de Vendedores → Facturas. El IVA aplicable se gestiona según tu configuración fiscal.</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">¿Por qué solo un 4,7%?</h2>
-      <p>Al ser un modelo de recogida en tienda (sin logística de envíos), mantenemos los costes bajos y te los devolvemos en comisión competitiva.</p>
+      <p>Al ser un modelo de recogida en tienda (sin logística de reparto), mantenemos los costes bajos y te los devolvemos en comisión competitiva.</p>
       <p class="mt-3"><button class="f-btn f-btn-primary" onclick="closeModal('generic-modal'); location.href='backend.html'">Abrir tienda gratis</button></p>
     `
   },
@@ -14391,7 +14533,7 @@ Object.assign(INFO_PAGES, {
     html: `
       <p>El Ranking premia la actividad y la calidad. Hay dos clasificaciones: la de <strong>compradores</strong> (por puntos y nivel) y la de <strong>vendedores</strong> (por ventas y reputación).</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">Ranking de compradores</h2>
-      <p>Se ordena por puntos acumulados. Los tres primeros aparecen destacados y acceden a ventajas exclusivas: envíos prioritarios de recogida, cupones y comunidad VIP.</p>
+      <p>Se ordena por puntos acumulados. Los tres primeros aparecen destacados y acceden a ventajas exclusivas: recogida prioritaria, cupones y comunidad VIP.</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">Ranking de vendedores</h2>
       <table class="w-full text-sm border-collapse mt-2">
         <thead><tr class="bg-gray-50"><th class="text-left p-2 border">Factor</th><th class="text-left p-2 border">Peso</th></tr></thead>
@@ -14513,7 +14655,7 @@ Object.assign(INFO_PAGES, {
       </table>
       <h2 class="text-lg font-bold text-fija-900 mt-4">Temas frecuentes</h2>
       <ul class="list-disc pl-5 space-y-1">
-        <li><a class="text-fija-900 underline font-medium" onclick="closeModal('generic-modal');openHelp('envio')">Recogida y entrega</a></li>
+        <li><a class="text-fija-900 underline font-medium" onclick="closeModal('generic-modal');openHelp('envio')">Recogida Click &amp; Collect</a></li>
         <li><a class="text-fija-900 underline font-medium" onclick="closeModal('generic-modal');openHelp('pagos')">Métodos de pago</a></li>
         <li><a class="text-fija-900 underline font-medium" onclick="closeModal('generic-modal');openHelp('devoluciones')">Devoluciones</a></li>
       </ul>
@@ -14525,9 +14667,9 @@ Object.assign(INFO_PAGES, {
     icon: "fa-store",
     subtitle: "El marketplace de recogida en tienda",
     html: `
-      <p><span class="text-2xl font-black gold-gradient">FIJA</span> es un marketplace de modelo <strong>Click &amp; Collect</strong> con identidad propia: compras online y recoges tu pedido en el punto del vendedor, sin envíos a domicilio.</p>
+      <p><span class="text-2xl font-black gold-gradient">FIJA</span> es un marketplace de modelo <strong>Click &amp; Collect</strong> con identidad propia: compras online y recoges tu pedido en el punto del vendedor, sin reparto a domicilio.</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">Nuestra misión</h2>
-      <p>Conectar compradores con vendedores verificados de su entorno, reduciendo envíos y emisiones gracias a la recogida local. Compra cerca, recoge cerca.</p>
+      <p>Conectar compradores con vendedores verificados de su entorno, reduciendo desplazamientos y emisiones gracias a la recogida local. Compra cerca, recoge cerca.</p>
       <h2 class="text-lg font-bold text-fija-900 mt-4">Qué nos diferencia</h2>
       <ul class="list-disc pl-5 space-y-1">
         <li>Comisión transparente del 4,7% para vendedores.</li>
@@ -16147,7 +16289,7 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
         });
         C('184', null, '#chatbot-input', function (el) {
             var tip = document.createElement('div'); tip.className = 'fx-rich-tip';
-            tip.innerHTML = '<b>Pregunta lo que quieras</b>Te respondo sobre pedidos, envios y devoluciones al momento.';
+            tip.innerHTML = '<b>Pregunta lo que quieras</b>Te respondo sobre pedidos, recogida y devoluciones al momento.';
             document.body.appendChild(tip);
             on(el, 'mouseenter', function () {
                 var r = el.getBoundingClientRect();
@@ -16193,7 +16335,7 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             d.style.cssText = 'padding:9px 0;margin-bottom:16px;border-radius:12px;background:#181713;color:#e6cd88;font-size:11.5px;line-height:1.5;font-weight:600;letter-spacing:.04em;border:1px solid rgba(230,205,136,.22);';
             var track = document.createElement('div');
             track.className = 'fx-mq-track';
-            var FRASE = 'Envío gratis desde 29 &euro; &nbsp;&middot;&nbsp; Devoluciones en 30 días &nbsp;&middot;&nbsp; Pago 100% seguro &nbsp;&middot;&nbsp; Recogida en tienda &nbsp;&middot;&nbsp; ';
+            var FRASE = 'Recogida gratis en el punto &nbsp;&middot;&nbsp; Listo en 2 h &nbsp;&middot;&nbsp; Devoluciones en 30 días &nbsp;&middot;&nbsp; Pago 100% seguro &nbsp;&middot;&nbsp; ';
             // Dos copias idénticas + relleno suficiente para que cada copia sea más ancha
             // que la cinta: así el desplazamiento -50% encadena sin hueco visible.
             function copia() {
@@ -16232,7 +16374,7 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
         C('194', null, document.body, function () {
             var d = document.createElement('div'); d.className = 'fx-filter-drawer'; d.id = 'fx-filter-drawer';
             d.innerHTML = '<div class="flex items-center justify-between mb-3"><b class="text-sm">Filtros</b><button class="fx-fd-close text-gray-400"><i class="fa-solid fa-xmark"></i></button></div>' +
-                '<div class="text-xs text-gray-500 leading-relaxed">Categoria, precio, valoracion y envio.</div>';
+                '<div class="text-xs text-gray-500 leading-relaxed">Categor&iacute;a, precio, valoraci&oacute;n y recogida.</div>';
             document.body.appendChild(d);
             var bd = document.createElement('div'); bd.className = 'fx-fd-back';
             bd.style.cssText = 'position:fixed;inset:0;background:rgba(24,24,27,.4);z-index:9990;display:none';
