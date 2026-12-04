@@ -15482,15 +15482,17 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
             if (!host) return;
             const colors = ['#e6cd88', '#c9a227', '#fffdf6', '#f7e6b8', '#d9b45a'];
             let html = '';
+            const R0 = 58;                      // arrancan fuera del buje central
             for (let i = 0; i < 34; i++) {
-                const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 130;
-                const tx = Math.cos(a) * d, ty = Math.sin(a) * d - 24;
+                const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 120;
+                const ox = Math.cos(a) * R0, oy = Math.sin(a) * R0 - 10;
+                const tx = Math.cos(a) * d, ty = Math.sin(a) * d - 30;
                 const sz = (5 + Math.random() * 6).toFixed(1);
                 const c = colors[i % colors.length];
                 const glow = i % 4 === 0
-                    ? `box-shadow:0 0 9px 2px rgba(230,205,136,.9);background:#fffdf6;`
-                    : `box-shadow:0 1px 2px rgba(122,98,31,.35);`;
-                html += `<span class="rl-p" style="width:${sz}px;height:${sz}px;--tx:${tx.toFixed(0)}px;--ty:${ty.toFixed(0)}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg;--d:${(Math.random() * 0.14).toFixed(2)}s;--c:${c};${glow}${i % 3 === 0 ? 'border-radius:50%;' : ''}"></span>`;
+                    ? `box-shadow:0 0 10px 3px rgba(230,205,136,.95), 0 0 0 1px rgba(201,162,39,.55);background:#fffdf6;`
+                    : `box-shadow:0 0 0 1px rgba(122,98,31,.42), 0 2px 3px rgba(122,98,31,.28);`;
+                html += `<span class="rl-p" style="width:${sz}px;height:${sz}px;left:calc(50% + ${ox.toFixed(0)}px);top:calc(50% + ${oy.toFixed(0)}px);--tx:${tx.toFixed(0)}px;--ty:${ty.toFixed(0)}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg;--d:${(Math.random() * 0.14).toFixed(2)}s;--c:${c};${glow}${i % 3 === 0 ? 'border-radius:50%;' : ''}"></span>`;
             }
             host.innerHTML = html;
             setTimeout(() => { try { host.innerHTML = ''; } catch (e) {} }, 2100);
