@@ -1495,6 +1495,10 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
     main { padding-bottom: 68px; }
     /* el carrusel ya se pasa con el dedo: sus flechas no deben tapar el texto */
     #hero-section button[class*="-translate-y-1/2"] { display: none; }
+    /* ...pero los puntos necesitan una zona táctil de verdad (8px es muy poco) */
+    #hero-dots { gap: 14px; }
+    #hero-dots .hero-dot { position: relative; width: 9px; height: 9px; }
+    #hero-dots .hero-dot::after { content: ''; position: absolute; inset: -12px; }
 }
 
 /* ── 138 · número que sube ────────────────────────────────────────────── */
@@ -1699,6 +1703,14 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
 /* capas decorativas del hero siempre por debajo del contenido */
 #hero-section { isolation: isolate; }
 #hero-section #hero-slides { position: relative; z-index: 2; }
+/* Las flechas y los puntos del carrusel deben quedar POR ENCIMA de las diapositivas,
+   si no el panel activo los tapa y el clic no avanza de banner. */
+#hero-section > button[aria-label^="Banner"] { z-index: 4; }
+#hero-section #hero-dots { z-index: 4; }
+/* Las 4 diapositivas comparten la misma celda: el panel mantiene siempre el alto
+   de la más alta y no "salta" al cambiar de banner. */
+#hero-section #hero-slides { display: grid; }
+#hero-section #hero-slides > .hero-slide { grid-area: 1 / 1; position: relative; inset: auto; }
 #hero-section .fx-aurora, #hero-section .fx-stars-night, #hero-section .fx-blob,
 #hero-section .fx-grid-overlay::after, #hero-section .fx-noise-overlay::before { z-index: 0; }
 #hero-section > .fx-vertical-text { z-index: 3; }
@@ -1762,9 +1774,14 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
 #fx-ctx button i { width:13px; color:#a1821f; font-size:.72rem; }
 
 /* ── 187 · cinta que corre ────────────────────────────────────────────── */
+/* La cinta anima una pista con DOS copias idénticas del texto: al desplazarse
+   un -50% exacto el bucle es continuo y no aparece el hueco ni el salto final. */
 .fx-marquee { overflow:hidden; white-space:nowrap; }
-.fx-marquee > span { display:inline-block; animation: fxMarquee 26s linear infinite; padding-right: 40px; }
-@keyframes fxMarquee { to { transform: translateX(-50%); } }
+.fx-marquee > .fx-mq-track { display:inline-flex; align-items:center; will-change:transform;
+    animation: fxMarquee 34s linear infinite; }
+.fx-marquee > .fx-mq-track > span { display:inline-block; padding-right: 40px; }
+.fx-marquee:hover > .fx-mq-track { animation-play-state: paused; }
+@keyframes fxMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* ── 188 · nota adhesiva ──────────────────────────────────────────────── */
 .fx-sticky-note { position: relative; background: linear-gradient(160deg,#fffdf0,#faf3d8); border:1px solid #eee2b6;
@@ -2322,7 +2339,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
                                 </div>
                             </div>
                         </div>
-                        <div class="hero-slide cursor-pointer" data-slide="1" onclick="navigate('todaysDeals')">
+                        <div class="hero-slide" data-slide="1">
                             <div class="grid md:grid-cols-2 gap-8 items-center px-8 md:px-14 py-12 md:py-16">
                                 <div>
                                     <span class="inline-block text-red-400 text-xs font-bold uppercase tracking-[0.25em] mb-3">Ofertas Relámpago</span>
@@ -9233,7 +9250,25 @@ Recibes este correo porque compraste en ${escapeHtml(store)} con la cuenta ${esc
             if (_heroTimer) clearInterval(_heroTimer);
             _heroTimer = setInterval(() => { if (heroSlides().length > 1) heroGoTo(_heroIdx + 1); }, 7000);
         }
-        function initHero() { renderHeroDots(); restartHeroAuto(); }
+        function initHero() { renderHeroDots(); restartHeroAuto(); initHeroSwipe(); }
+        // En móvil las flechas se ocultan, así que el carrusel se pasa con el dedo.
+        function initHeroSwipe() {
+            const s = document.getElementById('hero-section');
+            if (!s || s.dataset.swipeOn) return;
+            s.dataset.swipeOn = '1';
+            let x0 = null, y0 = null;
+            s.addEventListener('touchstart', (e) => {
+                const t = e.touches[0]; if (!t) return;
+                x0 = t.clientX; y0 = t.clientY;
+            }, { passive: true });
+            s.addEventListener('touchend', (e) => {
+                if (x0 == null) return;
+                const t = e.changedTouches[0]; if (!t) { x0 = null; return; }
+                const dx = t.clientX - x0, dy = t.clientY - y0;
+                x0 = null;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) heroGoTo(_heroIdx + (dx < 0 ? 1 : -1));
+            }, { passive: true });
+        }
         function pauseHeroOnHover() {
             const s = document.getElementById('hero-section');
             if (!s) return;
@@ -15759,13 +15794,29 @@ Recibes este correo porque ${escapeHtml(who)} compró una tarjeta regalo para ti
         }, true);
         C('187', null, '#hero-section', function (el) {
             var d = document.createElement('div');
-            d.className = 'fx-marquee rounded-lg bg-fija-900 text-fija-gold mb-4';
-            d.style.cssText = 'padding:9px 12px;font-size:11px;line-height:1.5;font-weight:600;';
-            var sp = document.createElement('span');
-            var txt = 'Envio gratis desde 29 &euro; &nbsp;&middot;&nbsp; Devoluciones en 30 dias &nbsp;&middot;&nbsp; Pago 100% seguro &nbsp;&middot;&nbsp; Recogida en tienda &nbsp;&middot;&nbsp; ';
-            sp.innerHTML = txt + txt;
-            d.appendChild(sp);
+            d.className = 'fx-marquee';
+            d.style.cssText = 'padding:9px 0;margin-bottom:16px;border-radius:12px;background:#181713;color:#e6cd88;font-size:11.5px;line-height:1.5;font-weight:600;letter-spacing:.04em;border:1px solid rgba(230,205,136,.22);';
+            var track = document.createElement('div');
+            track.className = 'fx-mq-track';
+            var FRASE = 'Envío gratis desde 29 &euro; &nbsp;&middot;&nbsp; Devoluciones en 30 días &nbsp;&middot;&nbsp; Pago 100% seguro &nbsp;&middot;&nbsp; Recogida en tienda &nbsp;&middot;&nbsp; ';
+            // Dos copias idénticas + relleno suficiente para que cada copia sea más ancha
+            // que la cinta: así el desplazamiento -50% encadena sin hueco visible.
+            function copia() {
+                var s = document.createElement('span');
+                s.innerHTML = FRASE.repeat(3);
+                return s;
+            }
+            var a = copia(), b = copia();
+            track.appendChild(a); track.appendChild(b);
+            d.appendChild(track);
             el.parentNode.insertBefore(d, el.nextSibling);
+            // Si la pantalla es muy ancha, ampliamos ambas copias por igual.
+            var extra = 0;
+            while (a.offsetWidth < d.clientWidth * 1.15 && extra < 8) {
+                var mas = FRASE.repeat(2);
+                a.innerHTML += mas; b.innerHTML += mas; extra++;
+            }
+            b.setAttribute('aria-hidden', 'true');
             return d;
         });
         C('188', 'fx-sticky-note', extra ? '#fx-note' : '#cart-items', null);
