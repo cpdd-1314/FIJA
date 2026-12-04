@@ -3088,6 +3088,8 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
         /* hilo */
         #chatbot-msgs {
             padding: 16px 14px; display: flex; flex-direction: column; gap: 10px;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13px);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 13px);
             background: linear-gradient(172deg, #faf7ef 0%, #f5f1e7 58%, #f4efe4 100%);
         }
         .cbp-b {
@@ -3141,7 +3143,7 @@ nav.fx-nav-line.is-stuck::after { opacity:1; }
             font-size: 13px; color: #221f18; outline: none; transition: .22s;
         }
         #chatbot-input::placeholder { color: #9a9483; }
-        #chatbot-input:focus { border-color: rgba(200,162,74,.62); box-shadow: 0 0 0 3px rgba(200,162,74,.10); }
+        #chatbot-input:focus { border-color: rgba(200,162,74,.5); box-shadow: 0 0 0 3px rgba(200,162,74,.08); }
         #chatbot-send {
             width: 41px; height: 41px; border-radius: 999px; flex: 0 0 auto;
             display: flex; align-items: center; justify-content: center;
